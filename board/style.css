@@ -1561,3 +1561,12 @@ html[data-embed="1"] #canvasWrap { grid-area: 1 / 1 !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* 从主页进来:两页之间淡过去,不闪一下 */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+html.landing .ambient { --amb-a: var(--land-a); --amb-b: var(--land-b); transition: none; }
+html.landing #loading { visibility: hidden; }
+html.landing #canvasWrap { isolation: isolate; }
+html.landing #canvasWrap::before, html.landing #canvasWrap::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: var(--board); height: var(--board); transform: translate(-50%, -50%); background: #0a0e14; }
+@media (min-width: 1000px) { html.landing #canvasWrap::before { border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09); } }
+html.landing #canvasWrap::after { background: var(--land) center / contain no-repeat #a4afe0; background-blend-mode: multiply; -webkit-mask: var(--land) center / contain no-repeat; mask: var(--land) center / contain no-repeat; opacity: 0.68; }

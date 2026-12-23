@@ -509,8 +509,9 @@ async function init() {
     refreshRoundsUI();
     setupContextMenu();
 
-    const restored = await tryRestore();
-    if (!restored) loadMap(state.maps[0].uuid);
+    const want = mapFromHash(), restored = await tryRestore();
+    if (!restored) loadMap((want || state.maps[0]).uuid);
+    else if (want && want.uuid !== state.currentMapId) { keepTactic(); switchMap(want.uuid); }
     if (loadLangPref() === 'zh-CN') applyLocalizedData(zhData);   // 揭开遮罩之前就换成中文
     document.getElementById('loading').classList.add('hidden');
     // 等 layout 完全 settle 后再补一次重测(grid 第一次 reflow 时尺寸可能不准)
@@ -927,6 +928,7 @@ function tacticUndo() {
 // 换地图:原来的回合摆的是另一张图,留着没有意义,所以清掉。不拦着问,给一次撤销的机会
 function switchMap(uuid) {
   if (!uuid || uuid === state.currentMapId) return;
+  if (/^#map=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);   // 已经换走了,刷新别又跳回去
   const back = tacticUndo(), n = state.rounds.length, hadContent = roundsHaveContent(state.rounds);
   state.rounds = [{ id: 1, name: '第 1 步', snapshot: null }];
   state.currentRoundIndex = 0;
@@ -994,6 +996,7 @@ function loadMap(uuid) {
     state.restoring = false;
     if (!img) return;
     setBackground(img);
+    setTimeout(() => document.documentElement.classList.remove('landing'), 900);   // 从主页进来时垫的那张,画板淡入完就撤
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) canvas.wrapperEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' });
     state.restoring = true;
     _restoreSeq++;   // 画板要清空了:还在路上的旧恢复作废,别等会儿又摆回来
@@ -2968,7 +2971,7 @@ function persistLocalStorage() {
     savedAt: Date.now(),
   };
   // 地址栏里还挂着分享串、而战术已经改过了:摘掉它。不摘的话一刷新读回来的是分享那一刻的旧版本,后来改的就丢了
-  if (/^#s=/.test(location.hash) && !/embed=1/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (/^#(s|map)=/.test(location.hash) && !/embed=1/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     setSaveStatus('ok');
@@ -3046,6 +3049,19 @@ function updateObjCount() {
   el.textContent = `${objs.length} ${t('objects')}`;
   markAgentsOnBoard();
   document.body.classList.toggle('board-empty', !objs.length && state.rounds.length < 2);
+}
+
+// 地址带 #map=Ascent:从主页点进来的,直接开这张图(名字用英文名)
+function mapFromHash() {
+  const m = location.hash.match(/^#map=(\w+)/);
+  return m && state.maps.find(x => !x.isCustom && SAFE(x.displayName) === m[1]);
+}
+// 上次的战术摆在别的图上:换图之前先存进「战术手册」,不然在新图上一动笔就把它盖掉了
+function keepTactic() {
+  const payload = getCurrentTacticPayload(), map = state.currentMap, books = loadPlaybooks();
+  if (!payload.mapId || books.some(b => b.payload && b.payload.savedAt === payload.savedAt && b.mapId === payload.mapId)) return;
+  books.unshift({ id: 'pb_' + Date.now().toString(36), name: `${nameOf(map)}，换图前自动留的`, mapId: payload.mapId, mapName: nameOf(map), payload, savedAt: Date.now() });
+  savePlaybooks(books);
 }
 
 async function tryRestore() {

@@ -6,6 +6,17 @@ if (/embed=1/.test(location.hash) || /embed=1/.test(location.search)) {
   document.documentElement.setAttribute('data-embed', '1');
 }
 
+// 从主页点进来:画板还在载入时,先垫上同一张图、同一束底光,接着主页压平的那一下(样式在 style.css 的 html.landing)
+try {
+  const land = JSON.parse(sessionStorage.getItem('valoplant-land')), root = document.documentElement;
+  sessionStorage.removeItem('valoplant-land');
+  if (land && location.hash === '#map=' + land.map && /^\w+$/.test(land.map)) {
+    root.classList.add('landing');
+    root.style.setProperty('--land', `url("${new URL(`assets/maps/${land.map}_displayIcon.png`, location.href).href}")`);
+    root.style.setProperty('--land-a', land.a); root.style.setProperty('--land-b', land.b);
+  }
+} catch (e) {}
+
 // Service Worker 注册 + 新版本检测
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {

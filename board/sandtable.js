@@ -136,8 +136,9 @@ function buildModel(d) {
   return { mesh, table, lines, faces, roof: d.wall * k, cx: (bx[0] + bx[2]) / 2, cz: (bx[1] + bx[3]) / 2, w: bx[2] - bx[0], d: bx[3] - bx[1] };
 }
 // 某个点脚下的地面多高(墙里按 0 算,棋子放在墙上时照样看得见)
-function ground(x, z) {
-  for (const f of model.faces) {
+const ground = (x, z) => height(model, x, z) * rise(x, z);
+function height(m, x, z) {
+  for (const f of m.faces) {
     const b = f.box;
     if (f.k === 'wall' || x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
     let inside = false, best = 0, w = 0;
@@ -145,7 +146,7 @@ function ground(x, z) {
       if ((r[i].y > z) !== (r[j].y > z) && x < (r[j].x - r[i].x) * (z - r[i].y) / (r[j].y - r[i].y) + r[i].x) inside = !inside;
       const q = 1 / (1 + (r[i].x - x) ** 2 + (r[i].y - z) ** 2); best += f.hs[ri][i] * q; w += q;
     } });
-    if (inside) return best / w * rise(x, z);
+    if (inside) return best / w;
   }
   return 0;
 }
@@ -345,6 +346,7 @@ export async function setMap(name) {
   if (model) clearScene();
   U.light.value = l; model = buildModel(d); mapName = name; scene.add(model.table, model.mesh);
 }
+export { T, U, buildModel, ease, height, volMat, DOME };                             // 主页那座活的沙盘也用这一套(github-pages/home/home.js)
 export const canvasEl = () => R && R.domElement;
 export function shot(w = 2560, clear) {                       // 当前角度的高清图;底色用画板的深色
   const el = R.domElement, k = R.getPixelRatio(), W = host.clientWidth, H = host.clientHeight;

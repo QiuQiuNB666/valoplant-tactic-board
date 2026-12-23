@@ -22,7 +22,7 @@
 python3 -m http.server 8000
 ```
 
-然后打开 `http://localhost:8000`。
+然后打开 `http://localhost:8000`。根目录是主页，战术板在 `board/`。
 
 ## 版权
 

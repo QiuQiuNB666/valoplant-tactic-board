@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ValoPlant 战术板</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0e14'/><path d='M6 8 L13 24 L16 24 L23 8 L19 8 L14.5 18 L10 8 Z' fill='%23a78bfa'/><circle cx='25' cy='24' r='2.5' fill='%23a78bfa'/></svg>">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ValoPlant">
+<!-- 嵌入态提前检测 + Service Worker 注册都在 boot.js 里(原先是两段内联脚本);要排在样式表之前 -->
+<script src="boot.js?v=214"></script>
+<link rel="stylesheet" href="style.css?v=214">
+</head>
+<body data-mtab="agents">
+  <!-- 图标:一套 24 格描边图标,用 <svg class="ic"><use href="#i-xxx"/></svg> 引用 -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+    <defs>
+      <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5.5 4l5.2 14.5 2.1-6.2 6.2-2.1z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18L18 6"/><path d="M9.5 6H18v8.5"/></symbol>
+      <symbol id="i-curve" viewBox="0 0 24 24"><path d="M4.5 18c1.5-7 6.5-10 14-9.5"/><path d="M14.8 4.8l3.9 3.7-3.9 3.7"/></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></symbol>
+      <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4.5" y="6.5" width="15" height="11" rx="1.8"/></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><path d="M6 8V6h12v2"/><path d="M12 6v12"/><path d="M9.5 18h5"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L16.2 4.6a2.2 2.2 0 013.2 3.2L8.7 18.5z"/><path d="M14.3 6.5l3.2 3.2"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M7.5 6L4 9.5 7.5 13"/><path d="M4 9.5h10.5a5 5 0 010 10H11"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="M16.5 6L20 9.5 16.5 13"/><path d="M20 9.5H9.5a5 5 0 000 10H13"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M10 4.5h4"/><path d="M7 7l.7 11.1a1.5 1.5 0 001.5 1.4h5.6a1.5 1.5 0 001.5-1.4L17 7"/><path d="M10.5 10.5v5.5"/><path d="M13.5 10.5v5.5"/></symbol>
+      <symbol id="i-clear" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3.2" stroke-dasharray="2.6 2.6"/><path d="M9.6 9.6l4.8 4.8"/><path d="M14.4 9.6l-4.8 4.8"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="8.6" cy="9.8" r="1.4"/><path d="M4.5 16.5l4.3-4.2 3.2 3 2.7-2.6 4.8 4.4"/></symbol>
+      <symbol id="i-present" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2.2"/><path d="M10.4 8v4.5l3.8-2.25z"/><path d="M12 16v3.5"/><path d="M8.5 19.5h7"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="6.8"/><path d="M12 10v3.5l2.3 1.5"/><path d="M10 3.8h4"/><path d="M12 3.8v2.9"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2.2"/><path d="M4.5 9.5h15"/><path d="M4.5 14.5h15"/><path d="M9.5 4.5v15"/><path d="M14.5 4.5v15"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4.5 6.5h8"/><path d="M17 6.5h2.5"/><circle cx="14.8" cy="6.5" r="2.2"/><path d="M4.5 12h2.5"/><path d="M11.4 12h8.1"/><circle cx="9.2" cy="12" r="2.2"/><path d="M4.5 17.5h8"/><path d="M17 17.5h2.5"/><circle cx="14.8" cy="17.5" r="2.2"/></symbol>
+      <symbol id="i-data" viewBox="0 0 24 24"><path d="M12 14.5V4.5"/><path d="M8 8.3l4-3.8 4 3.8"/><path d="M5 13.5V17a2.5 2.5 0 002.5 2.5h9A2.5 2.5 0 0019 17v-3.5"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M7.5 10l4.5 4.5 4.5-4.5"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4.5l8 4-8 4-8-4z"/><path d="M4.4 12.6L12 16.4l7.6-3.8"/><path d="M4.4 16.2L12 20l7.6-3.8"/></symbol>
+      <symbol id="i-map-plus" viewBox="0 0 24 24"><path d="M12.5 5H6.5A2.5 2.5 0 004 7.5v9A2.5 2.5 0 006.5 19h11a2.5 2.5 0 002.5-2.5v-4"/><path d="M4.8 16.6l4.2-4.1 3.1 3 2.4-2.3 4.8 4.5"/><path d="M17.5 3.5v6"/><path d="M14.5 6.5h6"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 11.6V6a2 2 0 012-2h5.6a2 2 0 011.4.6l6.6 6.6a2 2 0 010 2.8l-5.6 5.6a2 2 0 01-2.8 0L4.6 13a2 2 0 01-.6-1.4z"/><circle cx="8.4" cy="8.4" r="1.2"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 114.2 1.8c-1 .8-1.8 1.3-1.8 2.6"/><path d="M12 16.9v.1"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 4.5l1.7 4.8 4.8 1.7-4.8 1.7L11 17.5l-1.7-4.8L4.5 11l4.8-1.7z"/><path d="M18.2 15.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5V15"/><path d="M8 11.2l4 3.8 4-3.8"/><path d="M5 19.5h14"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4.5"/><path d="M8 8.3l4-3.8 4 3.8"/><path d="M5 19.5h14"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 17.5v-11A1.5 1.5 0 015.5 5h3.8a1.5 1.5 0 011.2.6l1.3 1.7H18.5A1.5 1.5 0 0120 8.8v8.7a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 17.5z"/></symbol>
+      <symbol id="i-collage" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9.5" rx="1.6"/><rect x="13" y="4" width="7" height="5.5" rx="1.6"/><rect x="13" y="11.5" width="7" height="8.5" rx="1.6"/><rect x="4" y="15.5" width="7" height="4.5" rx="1.6"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7.5 3.5h6.2l4.8 4.8V19a1.5 1.5 0 01-1.5 1.5H7.5A1.5 1.5 0 016 19V5a1.5 1.5 0 011.5-1.5z"/><path d="M13.5 3.8v4.7h4.7"/><path d="M9 13h6"/><path d="M9 16.5h4"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a3.8 3.8 0 005.4 0l3.1-3.1a3.8 3.8 0 00-5.4-5.4l-1 1"/><path d="M13.8 10.2a3.8 3.8 0 00-5.4 0l-3.1 3.1a3.8 3.8 0 005.4 5.4l1-1"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M18.5 16.5H8a2.3 2.3 0 000 4.5h10.5V4H8a2.5 2.5 0 00-2.5 2.5v12"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.5 18.5a4 4 0 01-.5-8 5.5 5.5 0 0110.7-.8 4.4 4.4 0 01-.7 8.8z"/></symbol>
+      <symbol id="i-drive" viewBox="0 0 24 24"><path d="M3.5 14.5l2.6-8a1.5 1.5 0 011.4-1h9a1.5 1.5 0 011.4 1l2.6 8"/><rect x="3.5" y="14" width="17" height="5.5" rx="1.8"/><path d="M7 16.8v.1"/><path d="M10 16.8v.1"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.6 3.6 5.4 3.6 8.5s-1.2 5.9-3.6 8.5c-2.4-2.6-3.6-5.4-3.6-8.5S9.6 6.1 12 3.5z"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/></symbol>
+      <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.8v5"/><path d="M12 16.2v5"/><path d="M2.8 12h5"/><path d="M16.2 12h5"/></symbol>
+      <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7.3c-1.7-1.4-4-2-7.5-2v12c3.5 0 5.8.6 7.5 2 1.7-1.4 4-2 7.5-2v-12c-3.5 0-5.8.6-7.5 2z"/><path d="M12 7.3v12"/></symbol>
+      <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4.5h10l3.5 4.7L12 19.8 3.5 9.2z"/><path d="M3.5 9.2h17"/><path d="M9.3 4.5L8 9.2l4 10.6 4-10.6-1.3-4.7"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.8 8h12.4l1.1 11a1 1 0 01-1 1.1H5.7a1 1 0 01-1-1.1z"/><path d="M9 10.5V7a3 3 0 016 0v3.5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M19.8 19.8l-4.3-4.3"/></symbol>
+      <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 9h6v6H9z"/><path d="M9 9H6.8A2.3 2.3 0 119 6.8z"/><path d="M15 9V6.8A2.3 2.3 0 1117.2 9z"/><path d="M15 15h2.2A2.3 2.3 0 1115 17.2z"/><path d="M9 15v2.2A2.3 2.3 0 116.8 15z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 017.5 4h9A2.5 2.5 0 0119 6.5v6a2.5 2.5 0 01-2.5 2.5H12l-4.2 3.8V15h-.3A2.5 2.5 0 015 12.5z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h14"/><path d="M7 15.5l.6-3L15.8 4.3a1.8 1.8 0 012.6 2.6L10.2 15z"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13.5 6.5L19 12l-5.5 5.5"/></symbol>
+      <symbol id="i-sand" viewBox="0 0 24 24"><path d="M12 3.6l8 4.4-8 4.4L4 8z"/><path d="M4 8v7.6l8 4.8 8-4.8V8M12 12.4v8"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.6.6 0 00.92.5l9.4-6.2a.6.6 0 000-1l-9.4-6.2a.6.6 0 00-.92.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.4" height="13" rx="1.1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1.1"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/></symbol>
+      <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.6"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M17.5 6.6v10.8L9.3 12z"/><path d="M6.5 6.5v11"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M6.5 6.6v10.8l8.2-5.4z"/><path d="M17.5 6.5v11"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10"/><path d="M17 7L7 17"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.3 4.3 8.7-9.3"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6C7 16 4 13.1 4 9.6a4.1 4.1 0 018-1.2 4.1 4.1 0 018 1.2c0 3.5-3 6.4-8 10z"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4.8 10v4h3l4.7 3.7V6.3L7.8 10z"/><path d="M15.5 9.3a3.8 3.8 0 010 5.4"/><path d="M17.9 6.9a7.2 7.2 0 010 10.2"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.2" y="3.5" width="5.6" height="10.5" rx="2.8"/><path d="M5.8 11.5a6.2 6.2 0 0012.4 0"/><path d="M12 17.7v2.8"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5.5"/><path d="M6.3 11.2L12 5.5l5.7 5.7"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4.8h5.2V10"/><path d="M19 5l-5.8 5.8"/><path d="M10 19.2H4.8V14"/><path d="M5 19l5.8-5.8"/></symbol>
+      <symbol id="i-spike" viewBox="0 0 24 24"><path d="M12 3.2l3.8 6L12 20.8 8.2 9.2z"/><path d="M5.5 9.2h13"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5.2 12.5a6.9 6.9 0 106.9-7.4c-2.4 0-4.5 1.2-5.7 3"/><path d="M5.8 4.3v4.2H10"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7.5h2.7c5.3 0 5.3 9 10.6 9H20"/><path d="M4 16.5h2.7c1.5 0 2.6-.7 3.5-1.7"/><path d="M13.8 9.2c.9-1 2-1.7 3.5-1.7H20"/><path d="M17.7 5l2.5 2.5L17.7 10"/><path d="M17.7 14l2.5 2.5-2.5 2.5"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.5h8v5.2a4 4 0 01-8 0z"/><path d="M8 6H4.8v1.3A3.2 3.2 0 008 10.5"/><path d="M16 6h3.2v1.3a3.2 3.2 0 01-3.2 3.2"/><path d="M12 13.7v3"/><path d="M8.3 19.5h7.4"/><path d="M10.2 16.7h3.6"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="M14.6 9.3c-.5-.9-1.4-1.3-2.6-1.3-1.5 0-2.6.8-2.6 2 0 2.6 5.3 1.4 5.3 4.1 0 1.2-1.1 2-2.7 2-1.3 0-2.2-.5-2.7-1.4"/><path d="M12 6.6V8"/><path d="M12 16.1v1.4"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5.5 19v-7"/><path d="M12 19V5"/><path d="M18.5 19v-5"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 3.5c.4 3.2 4.8 5.2 4.8 10a5 5 0 01-10 0c0-2 .9-3.2 1.7-4.6.8.7 1.3 1.4 1.5 2.3 1.7-1.7 1.7-4.6 2-7.7z"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 3.5L5.5 13.4h5.8l-1 7.1 7.9-10.2h-5.8z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.6l6.9 2.6v5.3c0 4.4-2.8 7.5-6.9 8.9-4.1-1.4-6.9-4.5-6.9-8.9V6.2z"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M5 19.5c.7-3.5 3.4-5.4 7-5.4s6.3 1.9 7 5.4"/></symbol>
+      <symbol id="i-gun" viewBox="0 0 24 24"><path d="M3.5 8.2h17v3.3h-7.2l-1 2.7H9.7l-1.2 4.3H5l1.6-7H3.5z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.8s6.5-5.9 6.5-10.9a6.5 6.5 0 10-13 0c0 5 6.5 10.9 6.5 10.9z"/><circle cx="12" cy="9.9" r="2.3"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M19.6 7.6a4.5 4.5 0 01-6 5.2l-6 6a1.95 1.95 0 01-2.8-2.8l6-6a4.5 4.5 0 015.2-6l-2.7 2.7.6 2.4 2.4.6z"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M7 4.8h10a2.2 2.2 0 012.2 2.2v7.3l-4.9 4.9H7A2.2 2.2 0 014.8 17V7A2.2 2.2 0 017 4.8z"/><path d="M14.3 19v-2.5a2.2 2.2 0 012.2-2.2H19"/><path d="M8.5 9.3h7"/><path d="M8.5 12.8h3.8"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.6"/><path d="M5.7 15.5A2.2 2.2 0 014.5 13.5V6.7a2.2 2.2 0 012.2-2.2h6.8a2.2 2.2 0 012 1.2"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.8" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.2" cy="12" r=".9"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="6.2" width="12.6" height="11.6" rx="2.6"/><path d="M16.1 10.7l4.4-2.5v7.6l-4.4-2.5z"/></symbol>
+      <symbol id="i-fork" viewBox="0 0 24 24"><circle cx="7" cy="6.3" r="2"/><circle cx="17" cy="6.3" r="2"/><circle cx="12" cy="17.7" r="2"/><path d="M7 8.3v1.2A2.5 2.5 0 009.5 12h5A2.5 2.5 0 0017 9.5V8.3"/><path d="M12 12v3.7"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><path d="M7 10.3v.1"/><path d="M10.3 10.3v.1"/><path d="M13.7 10.3v.1"/><path d="M17 10.3v.1"/><path d="M8.5 14h7"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.2" cy="15" r="3.7"/><path d="M10.9 12.3l8.3-8"/><path d="M15.8 7.6l2.5 2.5"/></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.7l8.3 14.3H3.7z"/><path d="M12 10v4"/><path d="M12 16.5v.1"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.6"/><path d="M4 10h16"/><path d="M8.5 3.7V7"/><path d="M15.5 3.7V7"/><path d="M9 14.6l2.1 2.1 3.9-4"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4.5v15"/><path d="M8.5 19.5h7"/><path d="M5 7.3h14"/><path d="M5 7.3l-2.3 5.6a2.7 2.7 0 004.6 0z"/><path d="M19 7.3l-2.3 5.6a2.7 2.7 0 004.6 0z"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 17.5L8.5 6l4.5 11.5"/><path d="M5.6 13.5h5.8"/><path d="M20 17.5v-6.3"/><circle cx="17.2" cy="14.5" r="2.9"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.3 18H15a3 3 0 000-6H9a3 3 0 010-6h6.7"/></symbol>
+      <symbol id="i-phone-drag" viewBox="0 0 24 24"><path d="M9 11V5.7a1.7 1.7 0 013.4 0V10"/><path d="M12.4 10.4a1.6 1.6 0 013.2 0v.8a1.6 1.6 0 013.1.5v3.1a5.7 5.7 0 01-5.7 5.7c-2.3 0-3.7-.9-4.9-2.7l-2.7-4.1a1.5 1.5 0 012.5-1.7L9 13.5V11"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- 整个窗口的底光:每张地图一组颜色(app.js 的 MAP_LIGHT),换图时慢慢换过去 -->
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header>
+    <div class="hdr-zone hdr-left">
+      <svg class="brand-mark" viewBox="0 0 32 32" role="img" aria-label="ValoPlant 战术板"><path d="M5 7l8.2 18h3.2L24.6 7h-4.3l-5.5 12.4L9.3 7z"/><circle cx="26" cy="23.2" r="2.7"/></svg>
+      <button id="mapBtn" class="doc-btn" aria-haspopup="dialog" aria-label="换地图">
+        <span class="doc-title"><span id="mapBtnName">地图</span><svg class="ic ic-chev"><use href="#i-chev"/></svg></span>
+        <span class="doc-meta"><span class="save-status" id="saveStatus">未保存</span><span id="objCount">0 对象</span></span>
+      </button>
+      <!-- 真正的地图清单还是这个下拉(命令面板、AI 工具都认它);看得见的入口是上面那颗按钮打开的选图页 -->
+      <select id="mapSelect" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+      <button id="customMapBtn" hidden><span data-i18n="customMap">自定义图</span></button>
+      <input type="file" id="customMapFile" accept="image/*" hidden>
+    </div>
+
+    <div class="hdr-zone hdr-center">
+      <div class="tool-group" role="toolbar" aria-label="工具">
+        <button class="tool active" data-tool="select" aria-label="选择 / 移动" data-tip="选择 / 移动 · V"><svg class="ic"><use href="#i-cursor"/></svg></button>
+        <button class="tool" data-tool="arrow" aria-label="直线箭头" data-tip="直线箭头 · A"><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="tool" data-tool="curve" aria-label="曲线箭头" data-tip="曲线箭头 · Q"><svg class="ic"><use href="#i-curve"/></svg></button>
+        <button class="tool" data-tool="circle" aria-label="圆形区域" data-tip="圆形区域 · C"><svg class="ic"><use href="#i-circle"/></svg></button>
+        <button class="tool" data-tool="rect" aria-label="矩形区域" data-tip="矩形区域 · R"><svg class="ic"><use href="#i-rect"/></svg></button>
+        <button class="tool" data-tool="text" aria-label="文字" data-tip="文字 · T"><svg class="ic"><use href="#i-text"/></svg></button>
+        <button class="tool" data-tool="pen" aria-label="自由画笔" data-tip="自由画笔 · P"><svg class="ic"><use href="#i-pen"/></svg></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <label class="color-well" data-tip="画笔颜色"><input type="color" id="colorPicker" value="#a78bfa" aria-label="画笔颜色"></label>
+        <button id="undoBtn" class="icon-btn" aria-label="撤销" data-tip="撤销 · ⌘Z"><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button id="redoBtn" class="icon-btn" aria-label="重做" data-tip="重做 · ⌘⇧Z"><svg class="ic"><use href="#i-redo"/></svg></button>
+        <button id="deleteBtn" class="icon-btn" aria-label="删除选中" data-tip="删除选中 · Delete"><svg class="ic"><use href="#i-trash"/></svg></button>
+        <button id="clearBtn" class="icon-btn" aria-label="清空当前回合" data-tip="清空当前回合"><svg class="ic"><use href="#i-clear"/></svg></button>
+      </div>
+    </div>
+
+    <div class="hdr-zone hdr-right">
+      <button id="spikeBtn" class="icon-btn" aria-label="Spike 倒计时" data-tip="Spike 倒计时"><svg class="ic"><use href="#i-timer"/></svg><span class="sr-only" data-i18n="spike">计时</span></button>
+      <button id="statsBtn" class="icon-btn" aria-label="工具集" data-tip="统计 / 计时 / RR / 经济 / 对比 / 热力 / 每日"><svg class="ic"><use href="#i-sliders"/></svg><span class="sr-only" data-i18n="tools">工具</span></button>
+
+      <!-- 内容组 -->
+      <div class="menu-wrap" data-menu="content">
+        <button class="menu-trigger icon-btn" id="menuContentBtn" aria-label="模板 / 准星 / 攻略 / 皮肤 / 商城" data-tip="模板 / 准星 / 攻略 / 皮肤 / 商城"><svg class="ic"><use href="#i-compass"/></svg></button>
+        <div class="menu-dropdown" id="menuContent">
+          <button id="templatesBtn"><svg class="ic"><use href="#i-target"/></svg><span data-i18n="templates">战术模板</span></button>
+          <button id="crosshairBtn"><svg class="ic"><use href="#i-crosshair"/></svg><span data-i18n="crosshair">准星</span></button>
+          <button id="guideBtn"><svg class="ic"><use href="#i-book-open"/></svg><span data-i18n="guide">攻略</span></button>
+          <button id="skinsBtn"><svg class="ic"><use href="#i-gem"/></svg><span data-i18n="skins">皮肤</span></button>
+          <button id="shopBtn"><svg class="ic"><use href="#i-bag"/></svg><span data-i18n="shop">商城</span></button>
+        </div>
+      </div>
+
+      <!-- 数据组 -->
+      <div class="menu-wrap" data-menu="data">
+        <button class="menu-trigger icon-btn" id="menuDataBtn" aria-label="保存 / 读取 / 导出 / 同步" data-tip="保存 / 读取 / 导出 / 同步"><svg class="ic"><use href="#i-folder"/></svg></button>
+        <div class="menu-dropdown" id="menuData">
+          <button id="exportJson"><svg class="ic"><use href="#i-download"/></svg><span data-i18n="saveTactic">保存战术</span><span class="mi-hint">JSON</span></button>
+          <button id="importJson"><svg class="ic"><use href="#i-upload"/></svg><span data-i18n="loadTactic">读取战术</span><span class="mi-hint">JSON</span></button>
+          <button id="shareBtn"><svg class="ic"><use href="#i-link"/></svg><span data-i18n="share">分享</span><span class="mi-hint">链接 / 嵌入</span></button>
+          <div class="menu-sep"></div>
+          <button id="exportPngAll"><svg class="ic"><use href="#i-collage"/></svg><span>导出全回合拼图</span><span class="mi-hint">PNG</span></button>
+          <button id="exportMdBtn"><svg class="ic"><use href="#i-doc"/></svg><span>导出战术手册</span><span class="mi-hint">Markdown</span></button>
+          <div class="menu-sep"></div>
+          <button id="playbooksBtn"><svg class="ic"><use href="#i-book"/></svg><span data-i18n="playbooks">Playbook</span><span class="mi-hint">多套战术</span></button>
+          <button id="cloudSyncBtn"><svg class="ic"><use href="#i-cloud"/></svg><span data-i18n="cloud">云同步</span><span class="mi-hint">GitHub Gist</span></button>
+          <button id="folderSyncBtn"><svg class="ic"><use href="#i-drive"/></svg><span data-i18n="folderSync">本地文件夹</span></button>
+          <button id="communityBtn"><svg class="ic"><use href="#i-globe"/></svg><span data-i18n="community">战术广场</span></button>
+        </div>
+      </div>
+      <select id="langSelect" aria-label="界面语言" title="界面语言">
+        <option value="zh-CN">中</option>
+        <option value="en-US">EN</option>
+        <option value="ja-JP">日</option>
+        <option value="ko-KR">한</option>
+        <option value="vi-VN">Việt</option>
+      </select>
+      <span class="hdr-gap" aria-hidden="true"></span>
+      <button id="shareTopBtn" class="hbtn" aria-label="分享战术"><svg class="ic"><use href="#i-link"/></svg><span class="lbl" data-i18n="share">分享</span></button>
+      <button id="demoBtn" class="hbtn hbtn-main" aria-label="演示模式"><svg class="ic ic-solid"><use href="#i-play"/></svg><span class="lbl" data-i18n="demo">演示</span></button>
+      <button id="moreBtn" class="icon-btn m-only" aria-label="全部功能"><svg class="ic"><use href="#i-more"/></svg></button>
+      <input type="file" id="fileInput" accept=".json" hidden>
+    </div>
+  </header>
+
+  <aside id="agentPalette" class="palette">
+    <div class="palette-tabs">
+      <button class="ptab active" data-tab="agents"><span data-i18n="agents">特工</span><span class="ptab-count" id="agentCount">30</span></button>
+      <button class="ptab" data-tab="weapons"><span data-i18n="weapons">武器</span><span class="ptab-count" id="weaponCount">21</span></button>
+      <button class="ptab" data-tab="markers"><span data-i18n="markers">标记</span><span class="ptab-count" id="markerCount">8</span></button>
+      <!-- 手机上右栏收进同一排页签 -->
+      <button class="ptab ptab-m" data-tab="abilities"><span data-i18n="abilities">技能</span></button>
+      <button class="ptab ptab-m" data-tab="lineups"><span>Lineup</span></button>
+    </div>
+    <div id="agentTab" class="ptab-content">
+      <div id="roleFilter" class="role-filter">
+        <button class="role-chip active" data-role="all">全部</button>
+        <button class="role-chip" data-role="Duelist"    style="--rc:var(--r-duelist)">决斗</button>
+        <button class="role-chip" data-role="Initiator"  style="--rc:var(--r-initiator)">先锋</button>
+        <button class="role-chip" data-role="Sentinel"   style="--rc:var(--r-sentinel)">哨位</button>
+        <button class="role-chip" data-role="Controller" style="--rc:var(--r-controller)">控场</button>
+      </div>
+      <div id="agentGrid" class="agent-grid"></div>
+    </div>
+    <div id="weaponTab" class="ptab-content hidden">
+      <div id="weaponList" class="weapon-list"></div>
+    </div>
+    <div id="markerTab" class="ptab-content hidden">
+      <div id="markerList" class="marker-list"></div>
+    </div>
+  </aside>
+
+  <main id="canvasWrap">
+    <canvas id="canvas"></canvas>
+    <canvas id="crosshairOverlay" class="hidden"></canvas>
+    <div id="loading" class="loading" data-i18n="loading">载入素材…</div>
+    <!-- 只管「怎么看这张图」的几样,放在画板角上 -->
+    <div id="floatingControls">
+      <button id="toggleCallouts" class="floating-btn" aria-label="报点名称" data-tip="报点名称"><svg class="ic"><use href="#i-tag"/></svg><span class="sr-only" data-i18n="callouts">报点</span></button>
+      <button id="sandBtn" class="floating-btn" aria-label="立体沙盘" aria-pressed="false" data-tip="立体沙盘 · S"><svg class="ic"><use href="#i-sand"/></svg><span class="sr-only" data-i18n="sand">沙盘</span></button>
+      <button id="gridBtn" class="floating-btn" aria-label="网格对齐" data-tip="网格对齐（20px）"><svg class="ic"><use href="#i-grid"/></svg><span class="sr-only" data-i18n="grid">网格</span></button>
+      <button id="layersBtn" class="floating-btn" aria-label="图层显隐" data-tip="图层显隐"><svg class="ic"><use href="#i-layers"/></svg><span class="sr-only" data-i18n="layers">图层</span></button>
+      <div class="floating-slider" data-tip="棋子大小">
+        <span class="fs-label" data-i18n="size">尺寸</span>
+        <input type="range" id="sizeSlider" min="50" max="200" value="100" step="5" aria-label="棋子大小">
+        <span id="sizeValue" class="fs-value">100%</span>
+      </div>
+      <button id="exportPng" class="floating-btn" aria-label="把当前回合存成图片" data-tip="存成图片（PNG）"><svg class="ic"><use href="#i-image"/></svg></button>
+      <button id="helpBtn" class="floating-btn" aria-label="快捷键和说明" data-tip="快捷键和说明 · ?"><svg class="ic"><use href="#i-help"/></svg></button>
+      <button id="boardMore" class="floating-btn" aria-label="画板选项" aria-expanded="false"><svg class="ic"><use href="#i-sliders"/></svg></button>
+    </div>
+    <div id="sandNote" data-i18n="sandNote">高低是照俯视图的明暗估的，不是实测 · 拖动转，滚轮放大</div>
+    <div class="board-hint"><span data-i18n="boardHint">点一个特工，再点地图放下</span><button id="boardHintTpl" class="btn btn-sm" type="button" data-i18n="boardHintTpl">铺一套现成的战术</button></div>
+    <!-- zoom 缩放比例指示器(非 100% 时显示,点击 reset)-->
+    <button id="zoomIndicator" class="zoom-indicator hidden" title="点击复位视图（或双击空白处）">100%</button>
+
+    <!-- 选中一条公共 Lineup 时,画板底部的小条 -->
+    <div id="luBar" class="lu-bar hidden" role="status"></div>
+
+    <!-- 图层显隐 -->
+    <div id="layersPanel" class="layers-panel hidden">
+      <div class="layers-header">
+        <span data-i18n="layers_title">图层显隐</span>
+        <button id="layersCloseBtn" class="x-btn" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="layers-body">
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="layer_agent">特工</span><input type="checkbox" class="switch" data-layer="agent" checked></label>
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span data-i18n="layer_ability">技能</span><input type="checkbox" class="switch" data-layer="ability" checked></label>
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-gun"/></svg><span data-i18n="layer_weapon">武器</span><input type="checkbox" class="switch" data-layer="weapon" checked></label>
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="layer_marker">标记</span><input type="checkbox" class="switch" data-layer="marker" checked></label>
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg><span data-i18n="layer_draw">标注（箭头/形状/笔触）</span><input type="checkbox" class="switch" data-layer="draw" checked></label>
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><span data-i18n="layer_text">文字</span><input type="checkbox" class="switch" data-layer="text" checked></label>
+        <label class="layer-row"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg><span data-i18n="layer_trail">轨迹尾迹</span><input type="checkbox" class="switch" data-layer="trail" checked></label>
+        <div class="layers-actions">
+          <button id="layersAllOn" data-i18n="layers_allon">全部显示</button>
+          <button id="layersAllOff" data-i18n="layers_alloff">全部隐藏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- iframe 嵌入态底角 badge(点击打开完整战术板,只在 embed 模式可见;相对地址,跟着当前部署走)-->
+    <a id="embedBadge" class="embed-badge hidden"
+       href="./"
+       target="_blank" rel="noopener" title="在原站打开完整战术板">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7l8.2 18h3.2L24.6 7h-4.3l-5.5 12.4L9.3 7z"/><circle cx="26" cy="23.2" r="2.7"/></svg>
+      <span class="embed-badge-text">VALOPLANT 战术板</span>
+    </a>
+  </main>
+
+  <div id="playbackProgress" class="hidden">
+    <div class="playback-fill"></div>
+    <div class="playback-label">回合 1 / 1</div>
+  </div>
+
+  <footer id="timeline">
+    <div class="transport">
+      <button id="playBtn" class="timeline-btn" aria-label="依次播放所有回合"><svg class="ic ic-solid"><use href="#i-play"/></svg><span class="lbl" data-i18n="play">播放</span></button>
+      <select id="speedSelect" class="timeline-select" aria-label="播放速度" title="播放速度">
+        <option value="3200">0.5×</option>
+        <option value="1600" selected>1×</option>
+        <option value="1066">1.5×</option>
+        <option value="800">2×</option>
+        <option value="400">4×</option>
+      </select>
+    </div>
+    <div id="roundsList" class="rounds-list"></div>
+    <button id="addRoundBtn" class="round-add" aria-label="新增回合（复制当前）" data-tip="新增回合（复制当前）· N"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl" data-i18n="newRound">新回合</span></button>
+    <button id="recordBtn" class="timeline-btn rec-btn" aria-label="把播放过程录成视频" data-tip="把播放过程录成 WebM"><svg class="ic ic-solid"><use href="#i-record"/></svg><span class="lbl" data-i18n="record">录制</span></button>
+  </footer>
+
+  <aside id="abilityPalette" class="palette">
+    <section id="inspector" class="inspector">
+      <div id="selectionInfo" class="selection-info hidden"></div>
+      <div class="sec-title"><span data-i18n="abilities">技能</span><span id="selectedAgent" class="palette-sub"></span></div>
+      <div id="abilityList" class="ability-list">
+        <div class="hint" data-i18n="abilityHint">在画板上选中特工，这里出现它的技能</div>
+      </div>
+    </section>
+
+    <section id="lineupPane" class="lineup-pane">
+      <div class="sec-title lineup-title">
+        <span data-i18n="lineupLib">Lineup 库</span><span id="lineupCount" class="palette-sub"></span>
+        <span class="lineup-actions">
+          <button id="lineupPinsBtn" class="mini-btn" aria-label="把筛出来的全铺到图上" data-tip="把筛出来的全铺到图上"><svg class="ic"><use href="#i-route"/></svg></button>
+          <button id="importLineupsBtn" class="mini-btn" aria-label="导入 Lineup" data-tip="导入 Lineup（JSON）"><svg class="ic"><use href="#i-upload"/></svg></button>
+          <button id="exportLineupsBtn" class="mini-btn" aria-label="导出 Lineup" data-tip="导出当前地图的 Lineup（JSON）"><svg class="ic"><use href="#i-download"/></svg></button>
+          <input type="file" id="importLineupsFile" accept=".json" hidden>
+        </span>
+      </div>
+      <input type="search" id="lineupSearch" class="search-field" placeholder="搜特工、技能、报点、标题" data-i18n-ph="luSearch">
+      <div id="lineupRoleFilter" class="role-filter lineup-filter">
+        <button class="role-chip active" data-role="all">全部</button>
+        <button class="role-chip" data-role="Duelist"    style="--rc:var(--r-duelist)">决斗</button>
+        <button class="role-chip" data-role="Initiator"  style="--rc:var(--r-initiator)">先锋</button>
+        <button class="role-chip" data-role="Sentinel"   style="--rc:var(--r-sentinel)">哨位</button>
+        <button class="role-chip" data-role="Controller" style="--rc:var(--r-controller)">控场</button>
+        <button id="lineupStarFilter" class="role-chip star-chip" style="--rc:var(--r-initiator)" title="仅显示标星" aria-label="仅显示标星"><svg class="ic"><use href="#i-star"/></svg></button>
+      </div>
+      <div id="lineupList" class="lineup-list">
+        <div class="hint" data-i18n="lineupHint">框选多个对象，右键「保存为 Lineup」</div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 右键菜单(手机上长按,从底部升上来) -->
+  <div id="contextMenu" class="context-menu hidden" role="menu">
+    <button data-action="duplicate"><span data-i18n="ctx_dup">复制</span> <kbd>⌘D</kbd></button>
+    <button data-action="flipH"><span data-i18n="ctx_flipH">水平翻转</span></button>
+    <button data-action="flipV"><span data-i18n="ctx_flipV">垂直翻转</span></button>
+    <button data-action="rotate90"><span data-i18n="ctx_rot">旋转 90°</span></button>
+    <button data-action="rotateReset"><span data-i18n="ctx_rot0">重置旋转</span></button>
+    <button data-action="effectLarger"><span data-i18n="ctx_big">效果区放大</span> <kbd>.</kbd></button>
+    <button data-action="effectSmaller"><span data-i18n="ctx_small">效果区缩小</span> <kbd>,</kbd></button>
+    <div class="context-sep"></div>
+    <button data-action="setLabel"><span data-i18n="ctx_label">加文字标签…</span></button>
+    <button data-action="saveLineup"><span data-i18n="ctx_save">保存为 Lineup…</span></button>
+    <button data-action="askAi" class="ctx-ask-ai"><span class="ctx-lead"><svg class="ic"><use href="#i-sparkle"/></svg><span data-i18n="askAi">问 AI 教练</span></span></button>
+    <div class="context-sep"></div>
+    <div class="ctx-color-row" title="给棋子染色（标识小组 / 阶段）">
+      <span class="ctx-color-label" data-i18n="ctx_tint">染色</span>
+      <button class="ctx-color-dot ctx-color-clear" data-tint="" title="清除" aria-label="清除染色"></button>
+      <button class="ctx-color-dot" data-tint="#ef4444" style="background:#ef4444" title="A 组（红）" aria-label="A 组（红）"></button>
+      <button class="ctx-color-dot" data-tint="#fbbf24" style="background:#fbbf24" title="B 组（黄）" aria-label="B 组（黄）"></button>
+      <button class="ctx-color-dot" data-tint="#10b981" style="background:#10b981" title="C 组（绿）" aria-label="C 组（绿）"></button>
+      <button class="ctx-color-dot" data-tint="#3b82f6" style="background:#3b82f6" title="D 组（蓝）" aria-label="D 组（蓝）"></button>
+      <button class="ctx-color-dot" data-tint="#a78bfa" style="background:#a78bfa" title="E 组（紫）" aria-label="E 组（紫）"></button>
+    </div>
+    <div class="context-sep"></div>
+    <button data-action="front"><span data-i18n="ctx_front">置顶</span></button>
+    <button data-action="forward"><span data-i18n="ctx_fwd">上移一层</span></button>
+    <button data-action="backward"><span data-i18n="ctx_bwd">下移一层</span></button>
+    <button data-action="back"><span data-i18n="ctx_back">置底</span></button>
+    <div class="context-sep"></div>
+    <button data-action="delete" class="danger"><span data-i18n="ctx_del">删除</span> <kbd>Del</kbd></button>
+  </div>
+
+  <div id="canvasTooltip" class="canvas-tooltip hidden"></div>
+  <div id="canvasCoord" class="canvas-coord hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Spike 倒计时(讲战术 timing 用),放在画板左上角 -->
+  <div id="spikeTimer" class="spike-timer hidden">
+    <div class="spike-timer-label" id="spikeLabel">回合</div>
+    <div class="spike-timer-time" id="spikeTime">1:40</div>
+    <div class="spike-timer-row">
+      <button id="spikeStart" title="开始 / 暂停" aria-label="开始 / 暂停"><svg class="ic ic-solid"><use href="#i-play"/></svg></button>
+      <button id="spikeReset" title="重置" aria-label="重置"><svg class="ic"><use href="#i-reset"/></svg></button>
+      <button id="spikePlant" title="下包（45 秒）" aria-label="下包（45 秒）"><svg class="ic"><use href="#i-spike"/></svg></button>
+      <button id="spikeClose" title="关闭" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+
+  <!-- AI 教练:入口是右栏底部的一条,展开后占住右栏 -->
+  <button id="aiFab" class="ai-fab" aria-label="打开 AI 战术教练">
+    <span class="ai-fab-icon"><svg class="ic"><use href="#i-sparkle"/></svg></span>
+    <span class="ai-fab-label" data-i18n="askAi">问 AI 教练</span>
+    <kbd>J</kbd>
+  </button>
+  <div id="aiFloatingPanel" class="ai-floating-panel hidden" role="dialog" aria-label="AI 战术教练">
+    <header class="aip-head">
+      <div class="aip-title">
+        <span class="aip-title-icon"><svg class="ic"><use href="#i-sparkle"/></svg></span>
+        <span class="aip-title-text">AI 战术教练<span class="aip-title-tag" id="aipStatusTag"></span></span>
+      </div>
+      <div class="aip-actions">
+        <button id="aipOpenFull" class="icon-btn" title="在攻略中心打开完整版" aria-label="在攻略中心打开完整版"><svg class="ic"><use href="#i-expand"/></svg></button>
+        <button id="aipSettingsBtn" class="icon-btn" title="设置" aria-label="设置"><svg class="ic"><use href="#i-sliders"/></svg></button>
+        <button id="aipCloseBtn" class="icon-btn" title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+    </header>
+    <div class="aip-settings hidden" id="aipSettings">
+      <div class="aip-settings-row">
+        <select id="aipProvider" title="切换 AI 厂商（每家独立 key）" aria-label="AI 厂商">
+          <option value="gemini">Gemini</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Claude</option>
+        </select>
+        <select id="aipModel" aria-label="模型"></select>
+      </div>
+      <input type="password" id="aipApiKey" placeholder="API key" autocomplete="off" aria-label="API key">
+      <label class="aip-grounding" id="aipGroundingLabel" title="仅 Gemini 2.x 及以上支持"><span>联网搜索</span><input type="checkbox" class="switch" id="aipGrounding"></label>
+      <details class="aip-advanced">
+        <summary>高级：自定义接口地址、我的偏好</summary>
+        <input type="text" id="aipBaseUrl" placeholder="留空=官方；例 https://api.aipaibox.com" autocomplete="off" aria-label="接口地址">
+        <input type="text" id="aipCustomModel" placeholder="代理服务的 model id（留空=用上方下拉）" autocomplete="off" aria-label="自定义模型">
+        <p class="aip-tip" id="aipAdvancedTip">第三方代理（aipaibox / OpenRouter / 中转）填这两个；路径用 OpenAI 协议 → 选 OpenAI</p>
+        <textarea id="aipUserPrefs" rows="3" placeholder="我的偏好（自由写，会带进每次提问）。例：我玩黄金到铂金，主玩控场炼狱/蝰蛇，偏好 Bind/Haven，不喜欢狙击位" aria-label="我的偏好"></textarea>
+        <p class="aip-tip">推荐战术时会按你的段位、位置和地图习惯来</p>
+      </details>
+      <p class="aip-tip" id="aipKeyHelp">数据不出本机 · 仅与 AI 厂商通信</p>
+    </div>
+    <div class="aip-messages" id="aipMessages"></div>
+    <div class="aip-input-bar">
+      <textarea id="aipInput" rows="1" placeholder="问任何战术问题"></textarea>
+      <button id="aipMicBtn" class="aip-mic" title="语音输入（中文）" aria-label="语音输入"><svg class="ic"><use href="#i-mic"/></svg></button>
+      <button id="aipSendBtn" class="aip-send" title="发送（Enter）" aria-label="发送"><svg class="ic"><use href="#i-send"/></svg></button>
+    </div>
+  </div>
+
+  <!-- 欢迎引导 modal(首次访问)。数字不写死:setupWelcome() 从代码和数据里现算,填进 data-stat -->
+  <div id="welcomeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card welcome">
+      <button class="x-btn welcome-close" data-close title="关闭" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+
+      <!-- 左:自己画的示意战术图(抽象地形 + 战术线),不含游戏素材 -->
+      <div class="welcome-hero" aria-hidden="true">
+        <svg class="welcome-art" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="wDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".08"/></pattern>
+            <radialGradient id="wGlow" cx="42%" cy="30%" r="70%"><stop offset="0" stop-color="#a78bfa" stop-opacity=".30"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+            <linearGradient id="wScan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity="0"/><stop offset=".5" stop-color="#a78bfa" stop-opacity=".1"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient>
+            <marker id="wHeadR" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#ef4444"/></marker>
+            <marker id="wHeadY" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#fbbf24"/></marker>
+            <marker id="wHeadG" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#10b981"/></marker>
+          </defs>
+          <rect width="400" height="520" fill="url(#wDots)"/>
+          <rect width="400" height="520" fill="url(#wGlow)"/>
+          <g class="w-rooms">
+            <path d="M52 64h132v62h58v70h-58v54H52z"/>
+            <path d="M262 52h92v160h-52v-62h-40z"/>
+            <path d="M36 300h94v-36h64v126h-64v64H36z"/>
+            <path d="M232 262h132v96h-62v96h-70z"/>
+            <path d="M194 196h38v66h-38z"/>
+          </g>
+          <rect class="w-scan" x="0" y="-160" width="400" height="160" fill="url(#wScan)"/>
+          <g class="w-smoke"><circle cx="118" cy="110" r="32"/></g>
+          <g class="w-smoke w-smoke-2"><circle cx="300" cy="104" r="26"/></g>
+          <path class="w-flow" stroke="#ef4444" marker-end="url(#wHeadR)" d="M290 384C282 326 250 298 214 252S156 170 126 132"/>
+          <path class="w-flow w-flow-2" stroke="#fbbf24" marker-end="url(#wHeadY)" d="M334 300C326 240 316 190 302 136"/>
+          <path class="w-flow w-flow-3" stroke="#10b981" marker-end="url(#wHeadG)" d="M92 408C70 366 80 318 110 292S162 240 206 232"/>
+          <g class="w-plant"><circle class="w-ping" cx="104" cy="160" r="9"/><circle cx="104" cy="160" r="9"/><circle cx="104" cy="160" r="3.4" class="w-plant-dot"/></g>
+          <g class="w-token" style="--c:#ef4444"><circle cx="290" cy="384" r="14"/><text x="290" y="388.5">1</text></g>
+          <g class="w-token w-t2" style="--c:#fbbf24"><circle cx="334" cy="300" r="14"/><text x="334" y="304.5">2</text></g>
+          <g class="w-token w-t3" style="--c:#10b981"><circle cx="92" cy="408" r="14"/><text x="92" y="412.5">3</text></g>
+          <g class="w-token w-t4" style="--c:#a78bfa"><circle cx="330" cy="392" r="14"/><text x="330" y="396.5">4</text></g>
+          <g class="w-token w-t5" style="--c:#fbbf24"><circle cx="150" cy="336" r="14"/><text x="150" y="340.5">5</text></g>
+        </svg>
+        <div class="welcome-lockup">
+          <svg class="brand-mark" viewBox="0 0 32 32"><path d="M5 7l8.2 18h3.2L24.6 7h-4.3l-5.5 12.4L9.3 7z"/><circle cx="26" cy="23.2" r="2.7"/></svg>
+          <span class="brand-word">VALOPLANT</span>
+          <span class="welcome-ver" data-stat="version"></span>
+        </div>
+      </div>
+
+      <!-- 右:说明 + 三个入口 -->
+      <div class="welcome-main">
+        <div class="welcome-eyebrow">开源 · 免费 · 不用登录</div>
+        <h3 id="welcomeTitle">欢迎使用 ValoPlant 战术板</h3>
+        <p class="welcome-lead">纯前端的 Valorant 战术板，数据只存在你自己的浏览器里。第一次打开，先试这三个：</p>
+        <div class="welcome-cards">
+          <button class="welcome-card" data-action="templates">
+            <span class="wc-icon"><svg class="ic"><use href="#i-target"/></svg></span>
+            <span class="wc-body">
+              <span class="wc-title">战术模板</span>
+              <span class="wc-desc"><b data-stat="verified">–</b> 套经典战术，覆盖 <b data-stat="verifiedMaps">–</b> 张地图，一键铺到画板</span>
+            </span>
+            <svg class="ic wc-go"><use href="#i-arrow-right"/></svg>
+          </button>
+          <button class="welcome-card" data-action="crosshair">
+            <span class="wc-icon"><svg class="ic"><use href="#i-crosshair"/></svg></span>
+            <span class="wc-body">
+              <span class="wc-title">准星编辑器</span>
+              <span class="wc-desc"><b data-stat="presets">–</b> 个职业选手准星（TenZ / Asuna / Demon1 …）</span>
+            </span>
+            <svg class="ic wc-go"><use href="#i-arrow-right"/></svg>
+          </button>
+          <button class="welcome-card" data-action="cmdk">
+            <span class="wc-icon"><svg class="ic"><use href="#i-cmd"/></svg></span>
+            <span class="wc-body">
+              <span class="wc-title">命令面板</span>
+              <span class="wc-desc">按 <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>，搜命令、地图、特工、准星和 Lineup</span>
+            </span>
+            <svg class="ic wc-go"><use href="#i-arrow-right"/></svg>
+          </button>
+        </div>
+        <div class="welcome-stats">
+          <div><b data-stat="maps">–</b><span>地图</span></div>
+          <div><b data-stat="agents">–</b><span>特工</span></div>
+          <div><b data-stat="tools">–</b><span>AI 工具</span></div>
+          <div><b data-stat="lineups">–</b><span>公共 Lineup</span></div>
+          <div><b data-stat="langs">–</b><span>语言</span></div>
+        </div>
+        <div class="welcome-foot">
+          <button id="welcomeStart" class="btn btn-main">开始使用</button>
+          <span class="welcome-hint">随时按 <kbd>?</kbd> 看快捷键</span>
+        </div>
+        <p class="welcome-legal">个人学习项目 · Valorant 相关美术与名称版权归 Riot Games</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⌘K 命令面板(手机上「全部功能」也是它) -->
+  <div id="cmdkModal" class="cmdk-modal hidden">
+    <div class="cmdk-bg" data-close></div>
+    <div class="cmdk-card">
+      <div class="cmdk-head"><svg class="ic"><use href="#i-search"/></svg><input type="text" id="cmdkInput" class="cmdk-input" placeholder="搜命令、地图、特工、准星、Lineup" autocomplete="off" aria-label="搜索命令"><button class="x-btn m-only" type="button" data-close aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button></div>
+      <div id="cmdkList" class="cmdk-list"></div>
+      <div class="cmdk-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 执行</span><span><kbd>Esc</kbd> 关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 演示模式:左上回合名,底部控制条(不动鼠标几秒后淡出) -->
+  <div id="demoTitle" class="demo-title" aria-hidden="true"></div>
+  <div id="demoBar" class="demo-bar hidden">
+    <button id="demoPrev" title="上一回合（←）" aria-label="上一回合"><svg class="ic ic-solid"><use href="#i-prev"/></svg></button>
+    <button id="demoPlayPause" class="demo-main" title="播放 / 暂停" aria-label="播放 / 暂停"><svg class="ic ic-solid"><use href="#i-play"/></svg></button>
+    <button id="demoNext" title="下一回合（→）" aria-label="下一回合"><svg class="ic ic-solid"><use href="#i-next"/></svg></button>
+    <div id="demoTimeline" class="demo-timeline" title="点击 / 拖动跳转回合"></div>
+    <span class="demo-bar-info" id="demoInfo">1 / 1</span>
+    <button id="demoExit" class="demo-bar-exit" title="退出演示（Esc）" aria-label="退出演示"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <!-- 演示模式回合备注 -->
+  <div id="demoNote" class="demo-note hidden"></div>
+
+  <!-- 快捷键小卡(⌘K 里打开,或在完整说明里点「固定成小卡」) -->
+  <div id="cheatsheet" class="cheatsheet hidden">
+    <div class="cheatsheet-header">
+      <span>快捷键</span>
+      <button id="cheatsheetClose" class="x-btn" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="cheatsheet-body">
+      <div class="cs-row"><kbd>V</kbd> 选择</div>
+      <div class="cs-row"><kbd>A</kbd> 直线箭头</div>
+      <div class="cs-row"><kbd>Q</kbd> 曲线箭头</div>
+      <div class="cs-row"><kbd>C</kbd> 圆</div>
+      <div class="cs-row"><kbd>R</kbd> 矩形</div>
+      <div class="cs-row"><kbd>T</kbd> 文字</div>
+      <div class="cs-row"><kbd>P</kbd> 画笔</div>
+      <div class="cs-row"><kbd>←</kbd> <kbd>→</kbd> 切回合</div>
+      <div class="cs-row"><kbd>1</kbd>-<kbd>9</kbd> 跳回合</div>
+      <div class="cs-row"><kbd>N</kbd> 新回合</div>
+      <div class="cs-row"><kbd>D</kbd> 演示模式</div>
+      <div class="cs-row"><kbd>Space</kbd> 演示播放</div>
+      <div class="cs-row"><kbd>[</kbd> <kbd>]</kbd> 旋转选中</div>
+      <div class="cs-row"><kbd>,</kbd> <kbd>.</kbd> 缩放效果区</div>
+      <div class="cs-row"><kbd>⌘Z</kbd> 撤销</div>
+      <div class="cs-row"><kbd>⌘⇧Z</kbd> 重做</div>
+      <div class="cs-row"><kbd>Del</kbd> 删除选中</div>
+      <div class="cs-row"><kbd>J</kbd> AI 教练</div>
+      <div class="cs-row"><kbd>⌘K</kbd> 命令面板</div>
+      <div class="cs-row"><kbd>?</kbd> 完整说明</div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card modal-card-wide">
+      <header class="modal-header">
+        <h3 data-i18n="hm_title">快捷键和使用说明</h3>
+        <button id="cheatsheetPin" class="btn btn-sm">固定成小卡</button>
+        <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal-body help-body">
+        <section class="help-tips">
+          <h4 data-i18n="tips">上手</h4>
+          <ul class="tips" id="tipsList">
+            <li data-i18n="tip1">点一下或拖动左边的特工，放到地图上</li>
+            <li data-i18n="tip2">选中特工后右侧出现该特工的 5 个技能</li>
+            <li data-i18n="tip3">箭头 / 圆形 / 矩形：在地图上拖拽绘制</li>
+            <li data-i18n="tip4">文字工具：点击位置，双击编辑</li>
+            <li data-i18n="tip5">拖空白区 = 框选，⌘A 全选，⌘Z 撤销，Delete 删除</li>
+            <li data-i18n="tip6">切换回合时 token 会自动滑动 + 留下轨迹虚线</li>
+            <li data-i18n="tip7">右键 token = 复制/翻转/层级菜单</li>
+          </ul>
+        </section>
+        <section>
+          <h4 data-i18n="hm_tools">工具切换</h4>
+          <div class="kbd-row"><span>选择 / 移动</span><span><kbd>V</kbd></span></div>
+          <div class="kbd-row"><span>直线箭头</span><span><kbd>A</kbd></span></div>
+          <div class="kbd-row"><span>曲线箭头（鼠标拖出轨迹）</span><span><kbd>Q</kbd></span></div>
+          <div class="kbd-row"><span>圆形区域</span><span><kbd>C</kbd></span></div>
+          <div class="kbd-row"><span>矩形区域</span><span><kbd>R</kbd></span></div>
+          <div class="kbd-row"><span>文字</span><span><kbd>T</kbd></span></div>
+          <div class="kbd-row"><span>自由画笔</span><span><kbd>P</kbd></span></div>
+        </section>
+        <section>
+          <h4 data-i18n="hm_edit">选择 &amp；编辑</h4>
+          <div class="kbd-row"><span>全选</span><span><kbd>⌘A</kbd></span></div>
+          <div class="kbd-row"><span>框选多个</span><span>拖空白区</span></div>
+          <div class="kbd-row"><span>删除选中</span><span><kbd>Del</kbd> <kbd>⌫</kbd></span></div>
+          <div class="kbd-row"><span>撤销 / 重做</span><span><kbd>⌘Z</kbd> <kbd>⌘⇧Z</kbd></span></div>
+          <div class="kbd-row"><span>复制 / 翻转 / 旋转 / 层级</span><span>右键棋子</span></div>
+          <div class="kbd-row"><span>逆 / 顺时针转 15°</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
+          <div class="kbd-row"><span>技能效果区缩小 / 放大 20%</span><span><kbd>,</kbd> <kbd>.</kbd></span></div>
+          <div class="kbd-row"><span>自由旋转</span><span>拖顶部圆点</span></div>
+        </section>
+        <section>
+          <h4 data-i18n="hm_rounds">回合</h4>
+          <div class="kbd-row"><span>切换回合（棋子会滑过去）</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+          <div class="kbd-row"><span>跳到第几回合</span><span><kbd>1</kbd>–<kbd>9</kbd></span></div>
+          <div class="kbd-row"><span>新回合（复制当前）</span><span><kbd>N</kbd></span></div>
+          <div class="kbd-row"><span>改名字、写备注</span><span>双击回合卡片</span></div>
+          <div class="kbd-row"><span>演示模式 / 演示里播放</span><span><kbd>D</kbd> <kbd>Space</kbd></span></div>
+          <div class="kbd-row"><span>录成 WebM 视频</span><span>回合条右端</span></div>
+        </section>
+        <section>
+          <h4 data-i18n="hm_drag">放棋子</h4>
+          <div class="kbd-row"><span>左栏 特工 / 武器 / 标记</span><span>拖过去，或点一下再点地图</span></div>
+          <div class="kbd-row"><span>右栏 技能</span><span>先选中特工，再同上</span></div>
+          <div class="kbd-row"><span>缩放画板</span><span><kbd>⌘</kbd> 滚轮 / 双指</span></div>
+          <div class="kbd-row"><span>平移画板</span><span>中键或 <kbd>⌥</kbd> 拖动</span></div>
+        </section>
+        <section>
+          <h4 data-i18n="hm_role">位置颜色</h4>
+          <div class="kbd-row"><span><i class="role-swatch" style="--rc:var(--r-duelist)"></i>决斗</span><span>进攻 / 开门</span></div>
+          <div class="kbd-row"><span><i class="role-swatch" style="--rc:var(--r-initiator)"></i>先锋</span><span>启动 / 侦察</span></div>
+          <div class="kbd-row"><span><i class="role-swatch" style="--rc:var(--r-sentinel)"></i>哨位</span><span>防守 / 站点</span></div>
+          <div class="kbd-row"><span><i class="role-swatch" style="--rc:var(--r-controller)"></i>控场</span><span>烟雾 / 视野</span></div>
+        </section>
+        <section>
+          <h4 data-i18n="hm_data">数据</h4>
+          <div class="kbd-row"><span>分享</span><span>整套战术压进链接里，不用登录</span></div>
+          <div class="kbd-row"><span>自动保存</span><span>改完 0.7 秒存进浏览器</span></div>
+          <div class="kbd-row"><span>命令面板 / AI 教练</span><span><kbd>⌘K</kbd> <kbd>J</kbd></span></div>
+        </section>
+        <p class="help-legal">个人学习项目 · Valorant 相关美术与名称版权归 Riot Games</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 准星 modal:左边预览和代码,右边预设 / 调参 / 收藏 -->
+  <div id="crosshairModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card modal-card-wide modal-fixed">
+      <header class="modal-header">
+        <h3 data-i18n="ch_title">准星</h3>
+        <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal-body crosshair-body">
+        <div class="crosshair-left">
+          <div class="ch-preview-wrap">
+            <canvas id="chPreviewCanvas" width="280" height="280"></canvas>
+            <div class="ch-preview-label" id="chPreviewLabel" data-i18n="ch_preview">预览</div>
+          </div>
+          <div class="ch-actions">
+            <button id="chBoardBtn" class="btn"><svg class="ic"><use href="#i-crosshair"/></svg><span data-i18n="ch_board">在画板上试</span></button>
+            <button id="chCopyBtn" class="btn"><svg class="ic"><use href="#i-copy"/></svg><span data-i18n="ch_copy">复制 code</span></button>
+            <button id="chPngBtn" class="btn"><svg class="ic"><use href="#i-image"/></svg><span data-i18n="ch_png">导出 PNG</span></button>
+            <button id="chShareBtn" class="btn"><svg class="ic"><use href="#i-link"/></svg><span data-i18n="ch_share">分享</span></button>
+          </div>
+          <section class="ch-code">
+            <h4 data-i18n="ch_import">准星 code</h4>
+            <textarea id="chInput" class="field ch-input" rows="2" placeholder="0;P;c;5;u;0.001;h;0;m;1;0l;4;0a;1;0f;0;1b;0" spellcheck="false"></textarea>
+            <div class="ch-tip" data-i18n="ch_tip">游戏内：设置 → 准星 → 顶部「导出」复制 code 粘到这里</div>
+            <div class="ch-row">
+              <input id="chName" type="text" placeholder="给这个准星起名" class="field ch-name">
+              <button id="chSaveBtn" class="btn btn-main" data-i18n="save">保存</button>
+            </div>
+          </section>
+          <div class="ch-params" id="chParams"></div>
+        </div>
+        <div class="crosshair-right">
+          <section>
+            <h4 data-i18n="ch_presets">职业选手预设</h4>
+            <div id="chPresets" class="ch-presets"></div>
+          </section>
+          <section>
+            <h4><span data-i18n="ch_editor">调参</span><button id="chResetBtn" class="ch-reset" data-i18n="ch_reset">恢复默认</button></h4>
+            <div id="chEditor" class="ch-editor">
+              <div class="ch-edit-row">
+                <span class="ch-edit-label" data-i18n="ch_color">颜色</span>
+                <div id="chColorRow" class="ch-color-row"></div>
+              </div>
+              <div class="ch-edit-group" data-group="inner">
+                <label class="ch-toggle"><span data-i18n="ch_inner">内线</span><input type="checkbox" class="switch" id="chToggleInner"></label>
+                <div class="ch-slider-row"><span>长度</span><input type="range" id="chSlInLen" min="0" max="12" step="1"><span class="ch-sl-val" id="chSlInLenV"></span></div>
+                <div class="ch-slider-row"><span>粗细</span><input type="range" id="chSlInThick" min="0" max="6" step="1"><span class="ch-sl-val" id="chSlInThickV"></span></div>
+                <div class="ch-slider-row"><span>间距</span><input type="range" id="chSlInGap" min="0" max="12" step="1"><span class="ch-sl-val" id="chSlInGapV"></span></div>
+                <div class="ch-slider-row"><span>透明度</span><input type="range" id="chSlInAlpha" min="0" max="1" step="0.05"><span class="ch-sl-val" id="chSlInAlphaV"></span></div>
+              </div>
+              <div class="ch-edit-group" data-group="outer">
+                <label class="ch-toggle"><span data-i18n="ch_outer">外线</span><input type="checkbox" class="switch" id="chToggleOuter"></label>
+                <div class="ch-slider-row"><span>长度</span><input type="range" id="chSlOutLen" min="0" max="12" step="1"><span class="ch-sl-val" id="chSlOutLenV"></span></div>
+                <div class="ch-slider-row"><span>粗细</span><input type="range" id="chSlOutThick" min="0" max="6" step="1"><span class="ch-sl-val" id="chSlOutThickV"></span></div>
+                <div class="ch-slider-row"><span>间距</span><input type="range" id="chSlOutGap" min="0" max="20" step="1"><span class="ch-sl-val" id="chSlOutGapV"></span></div>
+                <div class="ch-slider-row"><span>透明度</span><input type="range" id="chSlOutAlpha2" min="0" max="1" step="0.05"><span class="ch-sl-val" id="chSlOutAlpha2V"></span></div>
+              </div>
+              <div class="ch-edit-group" data-group="dot">
+                <label class="ch-toggle"><span data-i18n="ch_dot">中心点</span><input type="checkbox" class="switch" id="chToggleDot"></label>
+                <div class="ch-slider-row"><span>大小</span><input type="range" id="chSlDotSize" min="1" max="6" step="1"><span class="ch-sl-val" id="chSlDotSizeV"></span></div>
+                <div class="ch-slider-row"><span>透明度</span><input type="range" id="chSlDotAlpha" min="0" max="1" step="0.05"><span class="ch-sl-val" id="chSlDotAlphaV"></span></div>
+              </div>
+              <div class="ch-edit-group" data-group="outline">
+                <label class="ch-toggle"><span data-i18n="ch_outline">描边</span><input type="checkbox" class="switch" id="chToggleOutline"></label>
+                <div class="ch-slider-row"><span>透明度</span><input type="range" id="chSlOutAlpha" min="0" max="1" step="0.05"><span class="ch-sl-val" id="chSlOutAlphaV"></span></div>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h4><span data-i18n="ch_saved">我的收藏</span><span id="chSavedCount" class="count">0</span></h4>
+            <div id="chSavedList" class="ch-saved-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 攻略中心 modal -->
+  <div id="guideModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card modal-card-wide modal-fixed split">
+      <nav class="guide-nav">
+        <h3 data-i18n="guide_title">攻略中心</h3>
+        <button class="guide-tab active" data-gtab="callouts"><svg class="ic"><use href="#i-pin"/></svg><span data-i18n="g_callouts">地图报点</span></button>
+        <button class="guide-tab" data-gtab="agents"><svg class="ic"><use href="#i-user"/></svg><span data-i18n="g_agents">特工技能</span></button>
+        <button class="guide-tab" data-gtab="weapons"><svg class="ic"><use href="#i-gun"/></svg><span data-i18n="g_weapons">武器经济</span></button>
+        <button class="guide-tab" data-gtab="ranks"><svg class="ic"><use href="#i-trophy"/></svg><span data-i18n="g_ranks">段位排位</span></button>
+        <button class="guide-tab" data-gtab="terms"><svg class="ic"><use href="#i-type"/></svg><span data-i18n="g_terms">新手术语</span></button>
+        <button class="guide-tab" data-gtab="errors"><svg class="ic"><use href="#i-wrench"/></svg><span data-i18n="g_errors">错误代码</span></button>
+        <button class="guide-tab" data-gtab="ai"><svg class="ic"><use href="#i-sparkle"/></svg><span>AI 教练</span></button>
+        <div class="guide-source" data-i18n="g_source">原创中文攻略 · 致敬 3DM</div>
+      </nav>
+      <div class="split-main">
+        <header class="modal-header">
+          <input id="guideSearch" class="search-field" type="search" placeholder="搜报点 / 特工 / 武器 / 术语">
+          <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+        </header>
+        <main id="guideContent" class="guide-content"></main>
+      </div>
+    </div>
+  </div>
+
+  <!-- 皮肤库 modal -->
+  <div id="skinsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card modal-card-wide modal-fixed split">
+      <aside class="skins-sidebar">
+        <h3><span data-i18n="skins_title">皮肤库</span><span id="skinsCount" class="count">0</span></h3>
+        <h4 data-i18n="skins_weapon">武器</h4>
+        <select id="skinsWeapon" class="field" aria-label="武器">
+          <option value="">全部武器</option>
+        </select>
+        <h4 data-i18n="skins_tier">等级</h4>
+        <div id="skinsTierChips" class="skins-tier-chips"></div>
+      </aside>
+      <div class="split-main">
+        <header class="modal-header">
+          <input id="skinsSearch" class="search-field" type="search" placeholder="搜皮肤名（英文）">
+          <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+        </header>
+        <main id="skinsGrid" class="skins-grid"></main>
+      </div>
+    </div>
+  </div>
+
+  <!-- 皮肤详情浮窗 -->
+  <div id="skinDetail" class="skin-detail hidden">
+    <div class="skin-detail-bg" data-close></div>
+    <div class="skin-detail-card">
+      <button class="x-btn" data-close title="关闭" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      <div class="skin-detail-img-wrap">
+        <img id="skinDetailImg" alt="">
+      </div>
+      <div class="skin-detail-info">
+        <div class="skin-detail-tier" id="skinDetailTier"></div>
+        <h3 id="skinDetailName">皮肤名</h3>
+        <div class="skin-detail-sub" id="skinDetailLevels"></div>
+        <div id="skinDetailChromas" class="skin-detail-chromas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工具集 modal(统计 + 计时器 + RR + 经济 + 对比 + 热力图 + 每日)-->
+  <div id="statsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card modal-card-wide modal-fixed">
+      <header class="modal-header">
+        <h3 data-i18n="tools_title">工具集</h3>
+        <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <nav class="tools-tabs seg">
+        <button class="tools-tab active" data-tool="stats"><span data-i18n="t_stats">统计</span></button>
+        <button class="tools-tab" data-tool="timer"><span data-i18n="t_timer">计时器</span></button>
+        <button class="tools-tab" data-tool="rr"><span data-i18n="t_rr">RR 计算</span></button>
+        <button class="tools-tab" data-tool="econ"><span data-i18n="t_econ">经济</span></button>
+        <button class="tools-tab" data-tool="compare"><span data-i18n="t_compare">对比</span></button>
+        <button class="tools-tab" data-tool="heatmap"><span data-i18n="t_heat">热力图</span></button>
+        <button class="tools-tab" data-tool="daily"><span data-i18n="t_daily">每日训练</span></button>
+      </nav>
+      <div class="modal-body stats-body" id="statsContent"></div>
+    </div>
+  </div>
+
+  <!-- 分享 / iframe 嵌入 modal -->
+  <div id="shareModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card share-card">
+      <header class="modal-header">
+        <h3>分享这套战术</h3>
+        <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal-body share-body">
+        <div class="share-preview-wrap">
+          <iframe id="shareEmbedPreview" class="share-preview" referrerpolicy="no-referrer" title="别人打开看到的样子"></iframe>
+        </div>
+        <section class="share-section">
+          <h4>分享链接<span id="shareUrlSize" class="count"></span></h4>
+          <div class="share-row">
+            <input type="text" id="shareUrlInput" class="field share-input" readonly aria-label="分享链接">
+            <button id="shareCopyUrl" class="btn btn-main">复制链接</button>
+          </div>
+          <p class="share-tip">任何人打开就能看到整套战术。数据压在链接里，不用登录，也不经过服务器。</p>
+        </section>
+        <section class="share-section">
+          <h4>嵌入代码</h4>
+          <div class="share-row">
+            <textarea id="shareEmbedInput" class="field share-input share-textarea" readonly rows="2" aria-label="嵌入代码"></textarea>
+            <button id="shareCopyEmbed" class="btn">复制嵌入代码</button>
+          </div>
+          <p class="share-tip">贴到博客、Notion、论坛这类能放 iframe 的地方，显示成只读的播放器。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 每日商城 modal -->
+  <div id="shopModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card modal-card-wide">
+      <header class="modal-header">
+        <h3 data-i18n="shop_title">每日商城（模拟）</h3>
+        <div class="shop-timer" id="shopTimer"></div>
+        <button class="x-btn" data-close title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal-body shop-body">
+        <div id="shopGrid" class="shop-grid"></div>
+        <div class="shop-foot">
+          <p class="shop-tip" data-i18n="shop_tip">仅为客户端模拟，无法在游戏内购买</p>
+          <button id="shopReroll" class="btn"><svg class="ic"><use href="#i-shuffle"/></svg><span data-i18n="shop_reroll">重摇</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 两个库放在本站(vendor/),不从 CDN 取:CDN 连不上时 fabric 没定义,整个画板起不来。文件和 npm 包里的逐字节一致,校验值在 vendor/SHA256SUMS。 -->
+  <script src="vendor/fabric-5.3.0/fabric.min.js"></script>
+  <script src="vendor/fuse.js-7.0.0/fuse.min.js"></script>
+  <script src="app.js?v=214"></script>
+  <div id="updateBanner" class="update-banner hidden" role="status">
+    <span id="updateBannerText">发现新版本，点这里刷新</span>
+    <button id="updateBannerBtn" class="btn btn-main btn-sm">刷新</button>
+    <button id="updateBannerClose" class="x-btn" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+</body>
+</html>
