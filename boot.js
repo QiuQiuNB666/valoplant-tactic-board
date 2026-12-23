@@ -1,0 +1,48 @@
+// 页面最早跑的一小段。原先是 index.html 里的两段内联脚本,搬成文件是为了能在
+// 「不许内联脚本」的内容安全策略(CSP)下运行;内容没改。要放在 <head> 里、样式表之前。
+
+// v81: embed-mode 提前检测 — 在 stylesheet 之前设置 data-embed,避免 UI 闪一下
+if (/embed=1/.test(location.hash) || /embed=1/.test(location.search)) {
+  document.documentElement.setAttribute('data-embed', '1');
+}
+
+// Service Worker 注册 + 新版本检测
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            // 新版本就绪,旧 SW 还在控制 → 显示提示
+            const banner = document.getElementById('updateBanner');
+            banner.classList.remove('hidden');
+            const go = () => {
+              newWorker.postMessage({ type: 'SKIP_WAITING' });
+              setTimeout(() => location.reload(), 200);
+            };
+            // 文字写的就是「点这里刷新」,点文字也要有反应(以前只有按钮管用)
+            document.getElementById('updateBannerBtn').onclick = go;
+            document.getElementById('updateBannerText').onclick = go;
+            document.getElementById('updateBannerClose').onclick = () => {
+              banner.classList.add('hidden');
+            };
+            // 多语言文本
+            const txt = document.getElementById('updateBannerText');
+            const btn = document.getElementById('updateBannerBtn');
+            if (typeof t === 'function') {
+              txt.textContent = t('updateAvail');
+              btn.textContent = t('refresh');
+            }
+          }
+        });
+      });
+    } catch (e) {}
+  });
+  // controllerchange 表示新 SW 已 takeover
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // 已经 reload 中,无需再 reload
+  });
+}

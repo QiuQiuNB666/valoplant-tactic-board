@@ -1,0 +1,26 @@
+{
+  "name": "ValoPlant 战术板",
+  "short_name": "ValoPlant",
+  "description": "Valorant 战术板复刻 · 18 地图 / 30 特工 / 5 国语言",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b0c0f",
+  "background_color": "#0b0c0f",
+  "lang": "zh-CN",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230a0e14'/><path d='M36 48 L78 144 L96 144 L138 48 L114 48 L87 108 L60 48 Z' fill='%23a78bfa'/><circle cx='150' cy='144' r='15' fill='%23a78bfa'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230a0e14'/><path d='M96 128 L208 384 L256 384 L368 128 L304 128 L232 288 L160 128 Z' fill='%23a78bfa'/><circle cx='400' cy='384' r='40' fill='%23a78bfa'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
