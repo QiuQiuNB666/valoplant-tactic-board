@@ -3,7 +3,7 @@
   color-scheme: dark;
   --bg: #0b0c0f; --t1: rgba(255, 255, 255, 0.95); --t2: rgba(240, 242, 250, 0.86); --t3: rgba(240, 242, 250, 0.74); --brand: #a78bfa;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --ease: cubic-bezier(0.22, 0.9, 0.24, 1); --pad: clamp(20px, 3.4vw, 64px);
+  --red: #ff4655; --ease: cubic-bezier(0.22, 0.9, 0.24, 1); --pad: clamp(20px, 3.4vw, 64px);
   /* 战术板里那块画板的位置和大小,和 board/style.css 的 :root 一个算法:沙盘压平后正好落在那里,进去就接上了 */
   --hdr-h: 56px; --tl-h: 84px; --spare: calc(100vw - 100vh - 344px); --tall: clamp(0px, 100vh - 900px, 400px);
   --left-w: calc(232px + clamp(0px, var(--spare) * 0.4, 68px + var(--tall) * 0.3));
@@ -14,69 +14,102 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--bg); scroll-behavior: smooth; }
-body { font: 14px/1.5 var(--font); color: var(--t1); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+body { font: 14px/1.5 var(--font); color: var(--t1); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; overflow-x: clip; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
 
-/* ===== 第一屏:一座活的沙盘 ===== */
-.stage { position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; isolation: isolate; }
+/* ===== 第一屏:左边战术板、右边练枪,各占一大块;竖屏是上下两块 =====
+   --cut:分界线在哪(左半占多宽 / 上半占多高),--lean:斜出去多少。指到哪边,home.js 就把线往另一边推。
+   只有线和画面动,字都钉着:那排名字是要点的,不能从鼠标底下滑走。
+   从下往上叠:练枪的画面(整块,不裁)→ 左边的底光、静图(裁好斜边)→ 沙盘的画布(斜边在画布里切)→ 压暗、白线、字。
+   录像和画布这种一直在动的别加 clip-path:每帧都要多过一遍,慢一半还多 */
+@property --cut { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+.stage { --cut: 0.5; --lean: 4vw; --c: calc(var(--cut) * 100%); --p1: calc(var(--c) + var(--lean)); --p2: calc(var(--c) - var(--lean)); --L: polygon(0 0, var(--p1) 0, var(--p2) 100%, 0 100%); --R: polygon(var(--p1) 0, 100% 0, 100% 100%, var(--p2) 100%); position: relative; height: 100vh; height: 100svh; min-height: 340px; overflow: hidden; overflow: clip; isolation: isolate; }
 @property --amb-a { syntax: '<color>'; inherits: false; initial-value: #8d74c4; }
 @property --amb-b { syntax: '<color>'; inherits: false; initial-value: #c96a60; }
-.ambient { position: absolute; inset: 0; z-index: -3; transition: --amb-a 1.4s ease, --amb-b 1.4s ease;
-  background: radial-gradient(90vmax 70vmax at 12% -14%, color-mix(in srgb, var(--amb-a) 58%, transparent), transparent 72%), radial-gradient(80vmax 66vmax at 96% 108%, color-mix(in srgb, var(--amb-b) 44%, transparent), transparent 70%); }
-.ambient::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60vmax 50vmax at 50% 46%, rgba(9, 10, 13, 0.62), transparent 76%); }
+.ambient { position: absolute; inset: 0; z-index: -3; transition: --amb-a 1.4s ease, --amb-b 1.4s ease; background-color: #15131c;
+  background: radial-gradient(90vmax 70vmax at 2% -14%, color-mix(in srgb, var(--amb-a) 74%, transparent), transparent 72%), radial-gradient(70vmax 60vmax at 54% 112%, color-mix(in srgb, var(--amb-b) 58%, transparent), transparent 70%), var(--bg); }
+.ambient, .poster { clip-path: var(--L); } .aim::after, .aim .door::after { clip-path: var(--R); }
 .seat { position: absolute; z-index: -2; left: calc(var(--left-w) + var(--board-x)); top: calc(var(--hdr-h) + var(--board-y)); width: var(--board); height: var(--board); border-radius: 18px; background: #0a0e14; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 40px 90px -34px #000; opacity: 0; transition: opacity 0.7s ease 0.25s; }
 .poster, #model { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.poster { object-fit: cover; transition: opacity 0.7s ease; }
+.poster { object-fit: cover; object-position: 20% 40%; transition: opacity 0.7s ease; }          /* 窗口比例和静图不一样时裁哪头:照立体画面里的位置对的 */
 #model { opacity: 0; transition: opacity 0.7s ease; }
 .live .poster { opacity: 0; } .live #model { opacity: 1; }
-.stage::after { content: ""; position: absolute; inset: 34% 0 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(9, 10, 13, 0.94) 12%, rgba(9, 10, 13, 0.66) 46%, transparent); }
 
-.brand { position: absolute; left: var(--pad); top: calc(22px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; }
-.brand svg { width: 28px; height: 28px; fill: var(--brand); }
-.now { position: absolute; right: var(--pad); top: calc(20px + env(safe-area-inset-top)); text-align: right; line-height: 1.2; transition: opacity 0.25s; }
-.now b { display: block; font-size: clamp(20px, 2.1vw, 34px); font-weight: 650; } .now small { font-size: 13px; color: var(--t2); }
+.half { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 0 calc(clamp(24px, 5vh, 60px) + var(--foot, 0px) + env(safe-area-inset-bottom)) var(--pad); } .plan { right: calc(100% - var(--c) - var(--lean)); } .half::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.plan::after { clip-path: polygon(0 0, 100% 0, calc(100% - 2 * var(--lean)) 100%, 0 100%); background: linear-gradient(to top, rgba(9, 10, 13, 0.92) 6%, rgba(9, 10, 13, 0.6) 34%, transparent 62%); transition: background-color 0.45s ease; }
+.aim { padding-left: 55%; pointer-events: none; } .aim .door, .drills { pointer-events: auto; }
+.aim::before { content: ""; position: absolute; top: 0; left: var(--p2); width: calc(2 * var(--lean) + 3px); height: 100%; background: #fff; clip-path: polygon(calc(100% - 3px) 0, 100% 0, 3px 100%, 0 100%); }          /* 白线 */
+.pic { position: absolute; inset: 0; z-index: -4; background: #1a1622; overflow: hidden; }
+.pic > * { position: absolute; inset: 0 0 0 auto; width: calc(100% - var(--p2)); height: 100%; object-fit: cover; }
+.aim::after { background: linear-gradient(to top, rgba(9, 10, 13, 0.9) 4%, rgba(9, 10, 13, 0.55) 30%, transparent 58%); transition: background-color 0.45s ease; }
+[data-at=aim] .plan::after, [data-at=plan] .aim::after { background-color: rgba(9, 10, 13, 0.52); }
+
+.door { transition: opacity 0.35s ease; } .door::after { content: ""; position: absolute; inset: 0; }                            /* 整半边都点得进 */
+.aim .door { z-index: 1; } .drills { z-index: 2; }          /* 只给右边:左边也给的话,它的可点范围会盖过斜线 */
+.door span { display: block; font-size: clamp(20px, 2.1vw, 40px); font-weight: 650; line-height: 1.2; }
+.door b { display: flex; align-items: center; gap: 0.16em; font-size: min(9.4vw, 21vh); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; margin-left: -0.04em; white-space: nowrap; }
+.door small { display: block; margin-top: 8px; font-size: clamp(14px, 1.2vw, 20px); color: var(--t1); }
+.door svg { width: 0.46em; height: 0.46em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s var(--ease); }
+[data-at=plan] .plan .door svg, [data-at=aim] .aim .door svg { transform: translateX(0.12em); }
+
+/* 本机才有的:练枪实录 + 八个训练的名字(home/local.js 放进来) */
+.clip { opacity: 0; transition: opacity 0.4s ease; } .clip.on { opacity: 1; } .clip > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; } .clip video { opacity: 0; transition: opacity 0.25s ease; } .clip video.on { opacity: 1; }
+.drills { position: absolute; left: 55%; right: var(--pad); bottom: calc(clamp(16px, 3.4vh, 40px) + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 1.5vw, 28px); font-size: clamp(16px, 1.25vw, 21px); font-weight: 600; color: var(--t2); transition: opacity 0.35s ease; }
+.drills a { position: relative; padding: 8px 0; transition: color 0.2s; } .drills a.on, .drills a:hover { color: #fff; }
+.drills i { position: absolute; left: 0; right: 0; bottom: 2px; height: 3px; background: rgba(255, 255, 255, 0.28); opacity: 0; } .drills i::after { content: ""; position: absolute; inset: 0; background: var(--red); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; } .drills .on i { opacity: 1; }
+.local { --foot: 46px; } .local .still { opacity: 0; } .local .bare .still { opacity: 1; }          /* 实录没装的时候才露出底下那张 */
+.local .aim::after { background: linear-gradient(to top, rgba(9, 10, 13, 0.94) 6%, rgba(9, 10, 13, 0.74) 32%, rgba(9, 10, 13, 0.4) 48%, transparent 68%); }          /* 有几段画面很亮,字底下多压一点 */
+@media (max-width: 1199px) { .drills { display: grid; grid-template-columns: repeat(4, max-content); gap: 0 clamp(18px, 2.4vw, 30px); } .drills a { padding: 6px 0; } .local { --foot: 80px; } }
+
+.brand { position: absolute; left: var(--pad); top: calc(20px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; pointer-events: none; transition: opacity 0.35s ease; }
+.brand svg { width: 28px; height: 28px; fill: var(--brand); } h1 { font-size: 17px; font-weight: 700; } .sub { flex-basis: 100%; font-size: clamp(14px, 1.1vw, 17px); color: var(--t2); }
+.now { position: absolute; right: calc(100% - var(--c) - var(--lean) + 40px); top: calc(20px + env(safe-area-inset-top)); text-align: right; line-height: 1.2; pointer-events: none; transition: opacity 0.25s; }
+.now b { display: block; font-size: clamp(20px, 1.9vw, 32px); font-weight: 650; } .now small { font-size: 14px; color: var(--t2); }
 .now.off { opacity: 0; }
+.leaving .door, .leaving .now, .leaving .brand, .leaving .drills { opacity: 0; } .to-board .seat { opacity: 1; } .to-board .plan::after { opacity: 0; } .plan::after { transition: opacity 0.45s ease, background-color 0.45s ease; }
 
-/* 标题就是两个入口:左半句进战术板,右半句进练枪 */
-.copy { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(clamp(22px, 4.4vh, 52px) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; transition: opacity 0.35s ease, transform 0.5s var(--ease); }
-h1 { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; font-size: min(11.4vw, 25vh); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; margin-left: -0.05em; white-space: nowrap; }
-h1 a { position: relative; z-index: 1; }
-.sub { grid-column: 1 / -1; margin: 10px 0 clamp(16px, 3vh, 34px); font-size: clamp(15px, 1.35vw, 22px); color: var(--t1); }
-.door { padding-top: 14px; border-top: 2px solid #fff; margin-right: 28px; }
-.door b { display: flex; align-items: center; gap: 10px; font-size: clamp(20px, 1.9vw, 30px); font-weight: 650; line-height: 1.3; }
-.door small { display: block; font-size: clamp(13px, 1.1vw, 17px); color: var(--t2); }
-.door svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.35s var(--ease); }
-a.door::after { content: ""; position: absolute; inset: 0 50% 0 0; } a.door + a.door { margin-right: 0; } a.door + a.door::after { inset: 0 0 0 50%; }      /* 上面那半句标题也点得进,左右各管一半 */
-@media (hover: hover) { a.door:hover svg { transform: translateX(8px); } }
-.leaving .copy { opacity: 0; transform: translateY(26px); } .leaving .now, .leaving .brand { opacity: 0; } .leaving .seat { opacity: 1; }
-.leaving::after { opacity: 0; } .stage::after, .brand { transition: opacity 0.45s ease; }
+@media (prefers-reduced-motion: no-preference) { .stage { animation: cut-in 0.9s var(--ease) backwards; } @keyframes cut-in { from { --cut: 1.1; } } }
 
-/* ===== 第二屏:18 张图的墙 ===== */
-.wall { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: calc((100vh - 56px) / 3); }
-.wall li { min-width: 0; min-height: 0; }
-.wall a { position: relative; display: block; height: 100%; overflow: hidden; isolation: isolate; padding: 16px 18px;
+/* ===== 第二屏:18 张图的墙。有立体画面时(.gl)每格都是活的,由 home/wall.js 画在盖住整面墙的一张画布上 ===== */
+.wall { position: relative; isolation: isolate; list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: calc((100vh - 56px) / 3); }
+.wall li { min-width: 0; min-height: 0; } .wall > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.wall a { position: relative; display: block; height: 100%; overflow: hidden; background-color: #0e0f13;
   background: radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--a) 62%, transparent), transparent 74%), radial-gradient(110% 90% at 100% 110%, color-mix(in srgb, var(--b) 52%, transparent), transparent 72%), #0e0f13; }
-.wall img { position: absolute; z-index: -1; left: -7%; top: 0; width: 114%; height: 100%; object-fit: contain; filter: brightness(1.06) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45)); transition: transform 0.6s var(--ease); }
-.wall a::after { content: ""; position: absolute; inset: 55% 0 0; z-index: -1; background: linear-gradient(to top, rgba(9, 10, 13, 0.78), transparent); }
-.wall b { position: absolute; left: 18px; bottom: 34px; font-size: clamp(17px, 1.5vw, 24px); font-weight: 650; line-height: 1.2; }
-.wall small { position: absolute; left: 18px; bottom: 14px; font-size: 13px; color: var(--t2); }
-.wall a:focus-visible { outline-offset: -4px; }
+.wall img { position: absolute; left: -7%; top: 0; width: 114%; height: 100%; object-fit: contain; filter: brightness(1.06) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45)); transition: transform 0.6s var(--ease); }
+.wall a::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(170deg, var(--a) 20%, var(--b) 80%); mix-blend-mode: color; opacity: 0.7; }          /* 静图是灰的,染上这张图自己的颜色 */
+.gl .wall a:not(.flat) img, .gl .wall a:not(.flat)::before { display: none; }
+.wall a::after { content: ""; position: absolute; inset: 55% 0 0; z-index: 2; background: linear-gradient(to top, rgba(9, 10, 13, 0.78), transparent); }
+.wall b, .wall small { position: absolute; z-index: 3; left: 18px; } .wall b { bottom: 34px; font-size: clamp(17px, 1.5vw, 24px); font-weight: 650; line-height: 1.2; }
+.wall small { bottom: 14px; font-size: 13px; color: var(--t2); }
+.wall a:focus-visible { outline: 0; } .wall a:focus-visible::after { inset: 0; box-shadow: inset 0 0 0 3px #fff; }
 @media (hover: hover) { .wall a:hover img { transform: scale(1.13) translateY(-3%); } }
-footer { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 18px var(--pad) calc(18px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--t3); }
+footer { min-height: 56px; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 18px var(--pad) calc(18px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--t3); }
 footer a { color: var(--t1); text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 999px) {
-  :root { --hdr-h: 52px; --V: min(100vw, 100dvh - 324px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); --board: var(--V); --board-x: calc((100vw - var(--V)) / 2); --board-y: 0px; --left-w: 0px; }
-  .seat { border-radius: 0; }
+@media (max-width: 999px) {          /* 这两段的尺寸也和 board/style.css 里手机、平板那两段一个算法(--vh = 它的 100dvh,旧 iPhone 不认 dvh 就退回 vh) */
+  :root { --vh: 100vh; --hdr-h: 52px; --tl-h: 66px; --tools-h: 48px; --tabs-h: 42px; --pal-min: max(168px, 0.22 * var(--vh));
+    --V: min(100vw, var(--vh) - var(--hdr-h) - var(--tools-h) - var(--tabs-h) - var(--pal-min) - var(--tl-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --board: var(--V); --board-x: calc((100vw - var(--V)) / 2); --board-y: 0px; --left-w: 0px; --right-w: 0px; --wrap-w: 100vw; }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
+  .seat { border-radius: 0; margin-top: env(safe-area-inset-top); }
   .wall { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 34vw; }
 }
+@media (max-width: 999px) and (min-aspect-ratio: 1/1) { :root { --V: min(var(--vh) - var(--hdr-h), 60vw); --board-x: 0px; } }
 @media (max-aspect-ratio: 1/1) {
-  .stage::after { inset: 26% 0 0; }
-  h1 { display: block; font-size: min(21vw, 15vh); line-height: 1.06; } h1 span { display: block; }
-  .copy { grid-template-columns: 1.55fr 1fr; } a.door::after { inset: 0; } a.door { margin-right: 16px; } a.door + a.door { position: relative; z-index: 1; } a.door + a.door::after { inset: 0; }
+  .stage { --L: polygon(0 0, 100% 0, 100% var(--p2), 0 var(--p1)); --R: polygon(0 var(--p1), 100% var(--p2), 100% 100%, 0 100%); }
+  .aim::before { top: var(--p2); left: 0; width: 100%; height: calc(2 * var(--lean) + 3px); clip-path: polygon(0 calc(100% - 3px), 100% 0, 100% 3px, 0 100%); }
+  .pic > * { inset: auto 0 0; width: 100%; height: calc(100% - var(--p2)); }
+  .poster { object-position: 50% 8%; }
+  .plan { right: 0; bottom: calc(100% - var(--c) - var(--lean)); padding-bottom: clamp(22px, 4vw, 32px); } .plan::after { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2 * var(--lean)), 0 100%); background: linear-gradient(to bottom, rgba(9, 10, 13, 0.7), transparent 26%), linear-gradient(to top, rgba(9, 10, 13, 0.86), transparent 54%); }
+  .aim::after { background: linear-gradient(to top, rgba(9, 10, 13, 0.92) 4%, rgba(9, 10, 13, 0.5) 24%, transparent 36%); }
+  .aim { padding-left: var(--pad); } .drills { left: var(--pad); }
+  @keyframes cut-in { from { --cut: 0.62; } }          /* 竖屏时上半块的字跟着线走,从底下上来会和下半块的字叠住,只滑一小段 */
+  .door b { font-size: min(19vw, 11vh); } .door span { font-size: clamp(18px, 3.4vw, 30px); } .door small { font-size: clamp(14px, 2.4vw, 20px); margin-top: 4px; }
+  .now { right: var(--pad); }
 }
-@media (max-width: 640px) { .wall { grid-template-columns: 1fr 1fr; grid-auto-rows: 47vw; } .wall a { padding: 12px; } .wall b { left: 13px; bottom: 30px; } .wall small { left: 13px; bottom: 11px; font-size: 12px; } .door b { font-size: 21px; } }
+@media (max-width: 389px), (max-width: 760px) and (min-aspect-ratio: 1/1) { .now small { display: none; } }          /* 窄了英文名会压到左边那句话 */
+@media (max-width: 640px) { .wall { grid-template-columns: 1fr 1fr; grid-auto-rows: 47vw; } .wall b { left: 13px; bottom: 30px; } .wall small { left: 13px; bottom: 11px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 
@@ -99,3 +132,6 @@ footer a { color: var(--t1); text-decoration: underline; text-underline-offset: 
 [data-map=Icebox] { --a: #638ae6; --b: #d6804e; }
 [data-map=Corrode] { --a: #c0765e; --b: #9372be; }
 [data-map=Haven] { --a: #438279; --b: #cd6042; }
+
+/* 微信里调了大字也按标准字号：这几屏是照屏幕排的，放大会裁字 */
+body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}

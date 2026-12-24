@@ -86,7 +86,7 @@ const I18N = {
     all: '全部', duelist: '决斗', initiator: '先锋', sentinel: '哨位', controller: '控场',
     abilities: '技能', lineupLib: 'Lineup 库', tips: '上手', selectedDetails: '选中详情',
     roundLabel: '回合', play: '播放', stop: '停止', record: '录制', newRound: '新回合',
-    sand: '沙盘', sandNote: '高低是照俯视图的明暗估的，不是实测 · 拖动转，滚轮放大',
+    aimHere: '练这张图', sand: '沙盘', sandNote: '高低是照俯视图的明暗估的，不是实测 · 拖动转，滚轮或两指放大',
     objects: '对象', saved: '已保存', unsaved: '未保存', saveFail: '保存失败',
     save: '保存', saveTactic: '保存战术', loadTactic: '读取战术', share: '分享', templates: '战术模板', cloud: '云同步', community: '战术广场', crosshair: '准星', folderSync: '本地文件夹', playbooks: 'Playbook 手册',
     ch_title: '准星', ch_import: '准星 code', ch_presets: '职业选手预设', ch_saved: '我的收藏',
@@ -141,7 +141,7 @@ const I18N = {
     all: 'All', duelist: 'Duelist', initiator: 'Initiator', sentinel: 'Sentinel', controller: 'Controller',
     abilities: 'Abilities', lineupLib: 'Lineups', tips: 'Tips', selectedDetails: 'Selected',
     roundLabel: 'Round', play: 'Play', stop: 'Stop', record: 'Rec', newRound: 'Round',
-    sand: 'Sandtable', sandNote: 'Heights are estimated from the shading of the top-down map, not measured · Drag to turn, scroll to zoom',
+    aimHere: 'Practice', sand: 'Sandtable', sandNote: 'Heights are estimated from the shading of the top-down map, not measured · Drag to turn, scroll or pinch to zoom',
     objects: 'objects', saved: 'Saved', unsaved: 'Unsaved', saveFail: 'Save failed',
     save: 'Save', saveTactic: 'Save tactic', loadTactic: 'Load tactic', share: 'Share', templates: 'Templates', cloud: 'Sync', community: 'Community', crosshair: 'Crosshair', folderSync: 'Folder', playbooks: 'Playbook',
     ch_title: 'Crosshair Database', ch_import: 'Import code', ch_presets: 'Pro player presets', ch_saved: 'My library',
@@ -196,7 +196,7 @@ const I18N = {
     all: 'すべて', duelist: 'デュエリスト', initiator: 'イニシエーター', sentinel: 'センチネル', controller: 'コントローラー',
     abilities: 'アビリティ', lineupLib: 'Lineup', tips: 'ヒント', selectedDetails: '選択中',
     roundLabel: 'ラウンド', play: '再生', stop: '停止', record: '録画', newRound: '新規',
-    sand: '立体', sandNote: '高低差は平面図の濃淡からの推定で、実測ではありません · ドラッグで回転、ホイールで拡大',
+    aimHere: '練習', sand: '立体', sandNote: '高低差は平面図の濃淡からの推定で、実測ではありません · ドラッグで回転、ホイールかピンチで拡大',
     objects: '個', saved: '保存済', unsaved: '未保存', saveFail: '保存失敗',
     save: '保存', saveTactic: '戦術を保存', loadTactic: '戦術を読込', share: '共有', templates: 'テンプレート', cloud: '同期', community: 'コミュニティ', crosshair: 'クロスヘア', folderSync: 'ローカル', playbooks: 'Playbook',
     ch_title: 'クロスヘアDB', ch_import: 'コードを取込み', ch_presets: 'プロ選手プリセット', ch_saved: 'マイコレクション',
@@ -251,7 +251,7 @@ const I18N = {
     all: '전체', duelist: '결투가', initiator: '척후대', sentinel: '감시자', controller: '전략가',
     abilities: '스킬', lineupLib: 'Lineup', tips: '팁', selectedDetails: '선택 정보',
     roundLabel: '라운드', play: '재생', stop: '정지', record: '녹화', newRound: '새 라운드',
-    sand: '입체', sandNote: '높낮이는 평면도의 명암으로 추정한 값이며 실측이 아닙니다 · 드래그 회전, 휠 확대',
+    aimHere: '연습', sand: '입체', sandNote: '높낮이는 평면도의 명암으로 추정한 값이며 실측이 아닙니다 · 드래그 회전, 휠이나 두 손가락으로 확대',
     objects: '개', saved: '저장됨', unsaved: '미저장', saveFail: '저장 실패',
     save: '저장', saveTactic: '전술 저장', loadTactic: '전술 불러오기', share: '공유', templates: '템플릿', cloud: '동기화', community: '커뮤니티', crosshair: '크로스헤어', folderSync: '로컬', playbooks: 'Playbook',
     ch_title: '크로스헤어 DB', ch_import: '코드 가져오기', ch_presets: '프로 선수 프리셋', ch_saved: '내 컬렉션',
@@ -306,7 +306,7 @@ const I18N = {
     all: 'Tất cả', duelist: 'Tay đấu', initiator: 'Mở đường', sentinel: 'Trinh sát', controller: 'Kiểm soát',
     abilities: 'Kỹ năng', lineupLib: 'Lineup', tips: 'Mẹo', selectedDetails: 'Chi tiết',
     roundLabel: 'Vòng', play: 'Chạy', stop: 'Dừng', record: 'Quay', newRound: 'Vòng mới',
-    sand: 'Sa bàn', sandNote: 'Độ cao ước lượng theo sắc độ bản đồ, không phải đo thực tế · Kéo để xoay, cuộn để phóng to',
+    aimHere: 'Luyện', sand: 'Sa bàn', sandNote: 'Độ cao ước lượng theo sắc độ bản đồ, không phải đo thực tế · Kéo để xoay, cuộn hoặc chụm hai ngón để phóng to',
     objects: 'đối tượng', saved: 'Đã lưu', unsaved: 'Chưa lưu', saveFail: 'Lưu thất bại',
     save: 'Lưu', saveTactic: 'Lưu chiến thuật', loadTactic: 'Mở chiến thuật', share: 'Chia sẻ', templates: 'Mẫu', cloud: 'Đồng bộ', community: 'Cộng đồng', crosshair: 'Crosshair', folderSync: 'Cục bộ', playbooks: 'Playbook',
     ch_title: 'Thư viện Crosshair', ch_import: 'Nhập code', ch_presets: 'Cài đặt Pro', ch_saved: 'Bộ sưu tập',
@@ -440,6 +440,7 @@ async function init() {
     state.zhData = zhData;
     state.contentTiers = {};
     (zhData.tiers || []).forEach(t => { state.contentTiers[t.uuid] = t; });
+    mapsData.data.forEach(m => { if (!m.xMultiplier) m.callouts = null; });      // District、Kasbah、Drift 的换算系数全是 0:报点会全堆在左上角一个点上,当没有报点
     state.maps = mapsData.data
       .filter(m => m.displayIcon)
       .sort((a, b) => a.displayName.localeCompare(b.displayName));
@@ -528,6 +529,9 @@ async function init() {
     setSaveStatus(localStorage.getItem(STORAGE_KEY) ? 'ok' : 'idle');
     // 立即用 cache + 后台 refresh(en-US 自动早退)
     fetchAndMergeLocalizedNames(state.lang);
+    // 画板能用了,才去下那两份大的(点位库 3 MB,到了把右栏补上;皮肤 3.6 MB)。最后才装离线缓存(boot.js 等着这个信号):
+    // 它会把同样的文件再要一遍,早装就是和画板抢网速 —— 网慢的时候,以前要空等十几秒才看得到地图
+    loadPublicLineupSeed().then(() => refreshLineupList()).then(loadSkins).catch(() => {}).then(() => dispatchEvent(new Event('boardready')));
   } catch (err) {
     document.getElementById('loading').textContent = '载入失败：' + err.message;
     console.error(err);
@@ -851,12 +855,26 @@ const MAP_LIGHT = {
 const mapLight = m => (m && MAP_LIGHT[m.displayName]) || ['#6a74c9', '#b07a62'];   // 自己上传的图:靛蓝 + 陶土
 const mapImg = m => m.isCustom ? m.dataUrl : `${ASSETS}/maps/${SAFE(m.displayName)}_displayIcon.png`;
 
+// 去本机的练枪场练当前这张图。练枪场只跑在自己电脑上,所以按钮只在本机打开时现加,网上那份的页面里没有它。自己上传的图没有靶场,不显示
+const AIM_URL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8863/aim?map=' : '';
+function paintAimLink(m) {
+  if (!AIM_URL) return;
+  let a = document.getElementById('aimBtn');
+  if (!a) {
+    a = Object.assign(document.createElement('a'), { id: 'aimBtn', innerHTML: `${ic('crosshair')}<span class="lbl" data-i18n="aimHere">${t('aimHere')}</span>` });
+    a.dataset.tip = '去练枪场练这张图';
+    document.getElementById('mapBtn').after(a);
+  }
+  a.hidden = !!m.isCustom;
+  a.href = AIM_URL + encodeURIComponent(m.displayName);
+}
 // 顶栏那颗地图按钮、窗口底光,跟着当前地图走
 function paintCurrentMap() {
   const m = state.currentMap;
   if (!m) return;
   const name = document.getElementById('mapBtnName');
   if (name) name.textContent = nameOf(m);
+  paintAimLink(m);
   const [a, b] = mapLight(m);
   const amb = document.querySelector('.ambient');
   amb.style.setProperty('--amb-a', a);
@@ -965,6 +983,7 @@ function openMapPicker() {
   });
   d.querySelectorAll('.map-shape.model').forEach(img => img.addEventListener('error', () => { img.classList.remove('model'); img.src = img.dataset.flat; }, { once: true }));   // 没有沙盘的图照旧用俯视图
   d.querySelectorAll('.map-sky').forEach(img => img.addEventListener('error', () => img.remove()));   // 官方横幅取不到(断网之类)就只留底色
+  if (sandOn()) d.addEventListener('pointerover', e => { const p = e.target.closest('[data-map]'), m = p && official.find(x => x.uuid === p.dataset.map); if (m && m !== state.currentMap) sandData(m.displayName).catch(() => {}); });   // 指到哪张先取哪张
   d.addEventListener('click', e => {
     const pick = e.target.closest('[data-map]'), del = e.target.closest('[data-del]');
     if (pick) { d.close(); switchMap(pick.dataset.map); }
@@ -984,17 +1003,19 @@ function loadMap(uuid) {
   document.getElementById('mapSelect').value = uuid;
   paintCurrentMap();
   clearLineupPreview();
+  if (sandOn() && !m.isCustom) sandData(m.displayName).catch(() => {});    // 沙盘立着:和俯视图一起取,别等它到了再去
 
   const url = mapImg(m);   // 自定义图:用 dataURL;原版图:用本地 assets/maps
   // 从这里到地图图片回来、当前回合摆上画板之间,画板是空的(或还是上一套战术的东西)。
   // 这一段也按「正在恢复」算:不记撤销、不自动保存、不提交回合、不让切回合。
   // 不然这时候点别的回合,空画板会被当成当前回合存进去,晚到的棋子还会叠到别的回合上。
   state.restoring = true;
-  fabric.Image.fromURL(url, img => {
+  fabric.Image.fromURL(url, (img, lost) => {
     // 图还在路上、用户已经切到别的地图:晚到的这张作废,否则会把后选的那张盖掉(「正在恢复」由后选的那次来收)
     if (state.currentMapId !== uuid) return;
     state.restoring = false;
-    if (!img) return;
+    document.documentElement.classList.remove('landing-wait');
+    if (lost) return;   // 图下不来时 fabric 给的是一张空图,不是 null
     setBackground(img);
     setTimeout(() => document.documentElement.classList.remove('landing'), 900);   // 从主页进来时垫的那张,画板淡入完就撤
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) canvas.wrapperEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' });
@@ -1090,6 +1111,8 @@ function deleteCustomMap(uuid) {
 function setBackground(img) {
   const cw = canvas.getWidth(), ch = canvas.getHeight();
   const scale = Math.min(cw / img.width, ch / img.height);
+  const old = canvas.backgroundImage;
+  if (old && old !== img && old.removeTexture) old.removeTexture(old.cacheKey);   // 上一张图染色时传进显卡的原图:fabric 自己不放,每换一张多压 4 MB
   img.scale(scale);
   // 官方小地图原图是一大片中灰,压在深色界面上太抢:染一层冷色、调暗,让 token 和战术线跳出来。
   // 用户自己上传的图保持原样。走 fabric 自带滤镜(而不是自己画一张染好的图塞进去):
@@ -1258,7 +1281,7 @@ function buildAgentGrid() {
       card.dataset.role = role;
       card.title = `${nameOf(a)} · ${roleLabel(a)}\n\n${descOf(a)}`;
       card.innerHTML = `
-        <img src="${ASSETS}/agents/${SAFE(a.displayName)}_displayIcon.png" alt="${nameOf(a)}">
+        <img src="${ASSETS}/agents/t/${SAFE(a.displayName)}.webp" alt="${nameOf(a)}">
         <div class="name">${nameOf(a)}</div>
       `;
       card.addEventListener('dragstart', e => {
@@ -1418,7 +1441,7 @@ function buildWeaponList() {
       const wallPenetration = (w.weaponStats || {}).wallPenetration || '';
       card.title = `${nameOf(w)} · $${cost}${wallPenetration ? '\n墙穿：' + wallPenetration.replace('EWallPenetrationDisplayType::','') : ''}\n${label}`;
       card.innerHTML = `
-        <img src="${ASSETS}/weapons/${SAFE(w.displayName)}.png" alt="${nameOf(w)}">
+        <img src="${ASSETS}/weapons/${SAFE(w.displayName)}.png" alt="${nameOf(w)}" loading="lazy">
         <div class="weapon-name">${nameOf(w)}</div>
         <div class="weapon-cost">${cost === 0 ? '免费' : cost}</div>
       `;
@@ -2270,7 +2293,7 @@ async function playSequence(perRoundMs) {
     perRoundMs = sel ? Number(sel.value) || 1600 : 1600;
   }
   const btn = document.getElementById('playBtn');
-  _isPlaying = true;
+  _isPlaying = true; canvas.requestRenderAll();        // 沙盘不动就不画:叫醒它,停在第 1 步按播放镜头才会马上转
   btn.classList.add('playing');
   setBtn(btn, 'stop', t('stop'));
   const total = state.rounds.length;
@@ -2326,6 +2349,7 @@ async function toggleRecord() {
   const refreshLabel = () => {
     const sec = ((Date.now() - _recordStart) / 1000).toFixed(1);
     setBtn(btn, 'stop', `${sec}s`);
+    canvas.requestRenderAll();                         // 画面不动的时候录像没有帧可拿,录出来是 110 字节的空文件;录的时候每 0.1 秒画一笔
   };
   refreshLabel();
   _recordTimerId = setInterval(refreshLabel, 100);
@@ -2743,7 +2767,8 @@ function setupLangSelect() {
 
 function setupExport() {
   document.getElementById('exportPng').addEventListener('click', exportPng);
-  document.getElementById('sandBtn').addEventListener('click', toggleSand);
+  const sand = document.getElementById('sandBtn'); sand.addEventListener('click', toggleSand);
+  for (const n of ['pointerenter', 'pointerdown', 'focus']) sand.addEventListener(n, warmSand);
   const allBtn = document.getElementById('exportPngAll');
   if (allBtn) allBtn.addEventListener('click', exportPngAllRounds);
   document.getElementById('exportJson').addEventListener('click', exportJson);
@@ -2764,8 +2789,32 @@ function setupExport() {
 }
 
 // ================= 立体沙盘(sandtable.js,点到才加载)=================
-let _sand = null, _sandBusy = false;
+let _sand = null, _sandBusy = false, _sandMod = null, _sandGot = {};
 const sandOn = () => !!(_sand && _sand.isOn());
+// 一张图的高低和光照。指到按钮、点了换图就先去取,真要立的时候直接拿
+function sandData(name) {
+  if (_sandGot.name === name) return _sandGot.p;
+  const get = ext => fetch(`${ASSETS}/sand/${SAFE(name)}.${ext}`).then(r => { if (!r.ok) throw new Error('no-map'); return r; });
+  const p = Promise.all([get('json').then(r => r.json()), get('webp').then(r => r.blob()).then(b => createImageBitmap(b))]);
+  p.catch(() => { if (_sandGot.p === p) _sandGot = {}; });
+  _sandGot = { name, p };
+  return p;
+}
+// 三维库和沙盘的代码。库单独先要一声,不等 sandtable.js 到了才发现还差它
+function sandMod() {
+  if (!_sandMod) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: './vendor/three-0.169.0/three.module.min.js' }));
+    _sandMod = import('./sandtable.js?' + (document.querySelector('script[src*="app.js"]').src.split('?')[1] || ''));
+    _sandMod.catch(() => { _sandMod = null; });
+  }
+  return _sandMod;
+}
+// 鼠标指到、手指按到「沙盘」就先取着,点下去少等一截
+function warmSand() {
+  const m = state.currentMap;
+  if (!m || m.isCustom || sandOn()) return;
+  sandMod().catch(() => {}); sandData(m.displayName).catch(() => {});
+}
 function markSand(on, msg) {
   const b = document.getElementById('sandBtn');
   b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
@@ -2776,27 +2825,30 @@ async function toggleSand() {
   if (sandOn()) { markSand(false); _sand.close(); return; }
   if (!state.currentMap || !canvas.backgroundImage) return;
   if (state.currentMap.isCustom) { showToast('自己上传的图没有高低数据，立不起来'); return; }
-  _sandBusy = true; markSand(true);
+  _sandBusy = true; markSand(true); sandWait(true); warmSand();
   try {
     if (!_sand) {
-      const ver = (document.querySelector('script[src*="app.js"]').src.split('?')[1]) || '';
-      const mod = await import('./sandtable.js?' + ver);
+      const mod = await sandMod();
       if (!mod.supported()) { markSand(false, '这个浏览器打不开三维画面，先用平面图'); return; }
       _sand = mod;
     }
     await boardSettled();
     canvas.discardActiveObject(); canvas.renderAll();
-    await _sand.open({ canvas, host: document.getElementById('canvasWrap'), mapName: () => state.currentMap.displayName, kindOf: guessLineupType, playing: () => _isPlaying || !!_demoPlayTimer, changed: markSand });
+    await _sand.open({ canvas, host: document.getElementById('canvasWrap'), mapName: () => state.currentMap.displayName, kindOf: guessLineupType, playing: () => _isPlaying || !!_demoPlayTimer || !!_recorder, changed: markSand,
+      data: name => { const p = sandData(name); _sandGot = {}; return p; } });      // 拿走就不再留着:图传进显卡后就放掉了
   } catch (e) {
     console.warn('sandtable', e);
     markSand(false, e && e.message === 'no-map' ? '这张图的沙盘还没做好' : '沙盘没立起来，平面图照常用');
-  } finally { _sandBusy = false; }
+  } finally { _sandBusy = false; sandWait(false); }
 }
+// 还在取东西:平面图照常在,按钮上的图标轻轻闪
+const sandWait = on => document.getElementById('sandBtn').setAttribute('aria-busy', on);
 // 立着的时候换了地图:跟着换;新图没有沙盘就回平面图
 function sandMapChanged() {
   if (!sandOn()) return;
   const m = state.currentMap;
-  Promise.resolve(m.isCustom ? Promise.reject(new Error('no-map')) : _sand.setMap(m.displayName)).catch(() => { markSand(false, '这张图没有沙盘，先回平面图'); _sand.close(); });
+  sandWait(true);
+  Promise.resolve(m.isCustom ? Promise.reject(new Error('no-map')) : _sand.setMap(m.displayName)).finally(() => sandWait(false)).catch(() => { markSand(false, '这张图没有沙盘，先回平面图'); _sand.close(); });
 }
 
 function exportPng() {
@@ -3605,8 +3657,9 @@ setTimeout(() => {
 // 按地图名分桶,合并到 getCurrentMapLineups 结果里(标 source='valoplant.gg')
 let _publicLineupsByMap = null;  // { 'Ascent': [...], 'Bind': [...], ... }
 
-async function loadPublicLineupSeed() {
-  if (_publicLineupsByMap) return _publicLineupsByMap;
+let _lineupSeedIn = null;
+const loadPublicLineupSeed = () => _lineupSeedIn ||= fetchLineupSeed();
+async function fetchLineupSeed() {
   try {
     const res = await fetch('./assets/data/lineups_seed.json');
     if (!res.ok) return (_publicLineupsByMap = {});
@@ -3625,8 +3678,6 @@ async function loadPublicLineupSeed() {
     return (_publicLineupsByMap = {});
   }
 }
-// 启动时异步加载(不阻塞 init)。这份 3 MB,常常比地图晚到,到了再把右栏补上
-loadPublicLineupSeed().then(() => { if (state.currentMap) refreshLineupList(); });
 
 // Lineup 里记的特工 → 本地特工数据(对不上返回 null)。
 // 自己存的 Lineup 记的是 uuid + 英文名;公共库(valoplant.gg 抓来的)记的是对方站内的数字 id + 一个中文名,
@@ -4849,15 +4900,15 @@ async function exportLineupsAsPublicGist() {
 //   h  = 是否使用 outline (0/1)
 //   m  = 移动时显示 (0/1)
 //   d  = 中心点 dot (0/1)
-//   z  = dot opacity
-//   a  = dot size
+//   z  = dot size
+//   a  = dot opacity
 //   o  = outline opacity
 //   t  = outline thickness
 //   0l/1l = inner/outer line length
 //   0t/1t = inner/outer line thickness
-//   0o/1o = inner/outer outline opacity  -- 在 valorant code 里 o 也复用
+//   0o/1o = inner/outer center gap(离中心多远)
 //   0a/1a = inner/outer line opacity
-//   0g/1g = inner/outer center gap
+//   0g/1g = 竖线长度单独设(0/1 开关)
 //   0f/1f = inner/outer firing error multiplier
 //   0b/1b = enable outer lines
 //   0v/1v = vertical line length (when separated)
@@ -4868,7 +4919,7 @@ const CH_COLORS = [
   '#FFFFFF', // 0 white
   '#00FF00', // 1 green
   '#7FFF00', // 2 yellow-green
-  '#9AFF00', // 3 green-yellow
+  '#DFFF00', // 3 green-yellow
   '#FFFF00', // 4 yellow
   '#00FFFF', // 5 cyan
   '#FF00FF', // 6 pink
@@ -4885,7 +4936,7 @@ const CH_PRESETS = [
   { name: 'ScreaM',   code: '0;P;c;7;h;0;d;1;z;3;0b;0;1b;0' },
   { name: 'Aspas',    code: '0;P;c;1;h;0;f;0;0l;3;0a;1;0f;0;1b;0' },
   { name: 'cNed',     code: '0;P;c;0;u;00FF00FF;h;0;0l;2;0t;2;0o;1;0a;1;0f;0;1b;0' },
-  { name: 'Derke',    code: '0;P;c;5;h;0;0l;2;0t;3;0g;3;0a;1;0f;0;1b;0' },
+  { name: 'Derke',    code: '0;P;c;5;h;0;0l;2;0t;3;0o;3;0a;1;0f;0;1b;0' },
   { name: 'f0rsakeN', code: '0;P;c;4;h;0;0l;4;0o;1;0a;1;0f;0;1b;0' },
 ];
 
@@ -4900,13 +4951,17 @@ function parseCrosshairCode(raw) {
     showDot: false, dotOpacity: 1, dotSize: 2,
     innerEnabled: true,
     innerLen: 6, innerThick: 2, innerGap: 3,
-    innerOpacity: 1, innerVOffset: 0,
+    innerOpacity: 0.8, innerVOffset: 0,
     outerEnabled: true,
     outerLen: 2, outerThick: 2, outerGap: 10,
     outerOpacity: 0.35,
   };
-  // 把 key;value 配对扫一遍
-  const parts = s.split(';').filter(x => x !== '');
+  // 只读主准星(P 段):后面的 A(开镜)、S(狙)两段用的是同样的键,一起读会把主准星盖掉
+  const all = s.split(';').filter(x => x !== '');
+  const from = all.indexOf('P');
+  const parts = from < 0 ? [] : all.slice(from + 1);
+  const to = parts.findIndex(x => x === 'A' || x === 'S');
+  if (to >= 0) parts.length = to;
   for (let i = 0; i < parts.length - 1; i++) {
     const k = parts[i];
     const v = parts[i + 1];
@@ -4915,26 +4970,27 @@ function parseCrosshairCode(raw) {
       case 'c': cfg.color = n | 0; break;
       case 'u': cfg.customHex = v; break;
       case 'h': cfg.hasOutline = n === 1; break;
-      case 'o': if (i < 3) cfg.outlineOpacity = n; break;
+      case 'o': cfg.outlineOpacity = n; break;
       case 't': cfg.outlineThickness = n; break;
       case 'd': cfg.showDot = n === 1; break;
-      case 'z': cfg.dotOpacity = n; break;
-      case 'a':
-        // a 在 section 内可能表示其它东西;这里若紧跟 d 后取作 dotSize
-        if (parts[i - 2] === 'd' || parts[i - 2] === 'z') cfg.dotSize = n;
-        break;
+      // z = 点大小,a = 点浓度。v214 以前这里的编辑器写反了:小于 1 的 z、大于 1 的 a 只会是那时存的,照旧意思读
+      case 'z': if (n < 1) cfg.dotOpacity = n; else cfg.dotSize = n; break;
+      case 'a': if (n > 1) cfg.dotSize = n; else cfg.dotOpacity = n; break;
       // inner (0 prefix)
       case '0b': cfg.innerEnabled = n === 1; break;
       case '0l': cfg.innerLen = n; break;
       case '0t': cfg.innerThick = n; break;
-      case '0g': cfg.innerGap = n; break;
+      // 0o / 1o = 离中心多远。0g / 1g 在游戏里是 0/1 的开关;比 1 大的是 v214 以前这里存的间距
+      case '0o': cfg.innerGap = n; break;
+      case '0g': if (n > 1) cfg.innerGap = n; break;
       case '0a': cfg.innerOpacity = n; break;
       case '0v': cfg.innerVOffset = n; break;
       // outer (1 prefix)
       case '1b': cfg.outerEnabled = n === 1; break;
       case '1l': cfg.outerLen = n; break;
       case '1t': cfg.outerThick = n; break;
-      case '1g': cfg.outerGap = n; break;
+      case '1o': cfg.outerGap = n; break;
+      case '1g': if (n > 1) cfg.outerGap = n; break;
       case '1a': cfg.outerOpacity = n; break;
     }
   }
@@ -5035,21 +5091,21 @@ function buildCrosshairCode(cfg) {
   // dot
   if (cfg.showDot) {
     out.push('d', '1');
-    if (cfg.dotOpacity !== 1) out.push('z', round2(cfg.dotOpacity));
-    if (cfg.dotSize !== 2) out.push('a', String(cfg.dotSize | 0));
+    if (cfg.dotSize !== 2) out.push('z', String(cfg.dotSize | 0));
+    if (cfg.dotOpacity !== 1) out.push('a', round2(cfg.dotOpacity));
   }
   // inner (0 prefix)
   if (!cfg.innerEnabled) out.push('0b', '0');
   if (cfg.innerLen !== 6) out.push('0l', String(cfg.innerLen | 0));
   if (cfg.innerThick !== 2) out.push('0t', String(cfg.innerThick | 0));
-  if (cfg.innerGap !== 3) out.push('0g', String(cfg.innerGap | 0));
-  if (cfg.innerOpacity !== 1) out.push('0a', round2(cfg.innerOpacity));
+  if (cfg.innerGap !== 3) out.push('0o', String(cfg.innerGap | 0));
+  if (cfg.innerOpacity !== 0.8) out.push('0a', round2(cfg.innerOpacity));
   // outer (1 prefix)
   out.push('1b', cfg.outerEnabled ? '1' : '0');
   if (cfg.outerEnabled) {
     if (cfg.outerLen !== 2) out.push('1l', String(cfg.outerLen | 0));
     if (cfg.outerThick !== 2) out.push('1t', String(cfg.outerThick | 0));
-    if (cfg.outerGap !== 10) out.push('1g', String(cfg.outerGap | 0));
+    if (cfg.outerGap !== 10) out.push('1o', String(cfg.outerGap | 0));
     if (cfg.outerOpacity !== 0.35) out.push('1a', round2(cfg.outerOpacity));
   }
   return out.join(';');
@@ -11875,7 +11931,16 @@ function renderGuideErrors(c, search) {
 }
 
 // ================= SKINS LIBRARY(皮肤库)=================
-// 数据复用 state.weapons[].skins[],无需额外 fetch
+// 皮肤清单单独一份(skins.json:武器 uuid → 皮肤),画板能用以后才在后台下,到了挂回 state.weapons[].skins。
+// 皮肤库、商城打开时它还没到,就先写「载入中」,到了再画
+let _skinsIn = null;
+const loadSkins = () => _skinsIn ||= fetch(`${ASSETS}/data/skins.json`).then(r => r.json())
+  .then(by => state.weapons.forEach(w => { w.skins = by[w.uuid] || []; })).catch(e => { _skinsIn = null; throw e; });
+const skinsReady = () => state.weapons.some(w => w.skins);
+function waitSkins(box, draw) {
+  box.innerHTML = '<div class="skins-empty">载入中…</div>';
+  loadSkins().then(draw, () => { box.innerHTML = '<div class="skins-empty">没载入成功，检查一下网络再打开</div>'; });
+}
 // tier 元数据从 valorant-api /v1/contenttiers 拉(国服 zh-CN)
 // 跳过 random / standard 这类不算"皮肤"的 default
 const isRealSkin = sk => !!(sk.displayIcon && sk.contentTierUuid) && !/^(random|standard|\bdefault\b)/i.test(sk.displayName || '');
@@ -11979,6 +12044,7 @@ function renderSkinsLib() {
   const grid = document.getElementById('skinsGrid');
   const countEl = document.getElementById('skinsCount');
   if (!grid) return;
+  if (!skinsReady()) return waitSkins(grid, renderSkinsLib);
   const favs = loadSkinFavs();
   // 拼出全部待筛选皮肤
   const all = [];
@@ -12119,6 +12185,7 @@ function seededRandom(seed) {
 function renderShop() {
   const grid = document.getElementById('shopGrid');
   if (!grid) return;
+  if (!skinsReady()) return waitSkins(grid, renderShop);
   // 收集所有可商城皮肤(有 tier 的)
   const pool = [];
   state.weapons.forEach(w => {
@@ -12239,7 +12306,7 @@ function renderStats() {
       ${card('自己存的 Lineup', lineupTotal, lineupTotal ? `分布在 ${lineupsByMap.filter(x => x.count).length} 张图上` : '框选棋子，右键「保存为 Lineup」')}
       ${card('当前战术', currentRounds, `个回合 · ${escapeHTML(state.currentMap ? nameOf(state.currentMap) : '-')}`)}
       ${card('准星收藏', crosshairs.length, `另有 ${CH_PRESETS.length} 个职业预设`)}
-      ${card('皮肤收藏', skinFavs.size, `库里一共 ${countRealSkins()} 款`)}
+      ${card('皮肤收藏', skinFavs.size, skinsReady() ? `库里一共 ${countRealSkins()} 款` : '')}
       ${card('自定义地图', customMaps.length, `官方图 ${official} 张`)}
       ${card('浏览器存储', lsKB >= 1024 ? (lsKB / 1024).toFixed(1) + ' MB' : Math.round(lsKB) + ' KB', '上限通常 5–10 MB')}
     </div>
@@ -13199,7 +13266,7 @@ const CMDK_COMMANDS = () => [
   { g: '战术', icon: 'doc', title: '导出战术手册', hint: 'Markdown', kw: 'export md', run: click('exportMdBtn') },
   { g: '资料', icon: 'crosshair', title: '准星', hint: `${CH_PRESETS.length} 个职业预设`, kw: 'crosshair', run: click('crosshairBtn') },
   { g: '资料', icon: 'book-open', title: '攻略中心', hint: '报点、技能、武器、段位、术语', kw: 'guide callout', run: click('guideBtn') },
-  { g: '资料', icon: 'gem', title: '皮肤库', hint: `${countRealSkins()} 款`, kw: 'skin', run: click('skinsBtn') },
+  { g: '资料', icon: 'gem', title: '皮肤库', hint: skinsReady() ? `${countRealSkins()} 款` : '', kw: 'skin', run: click('skinsBtn') },
   { g: '资料', icon: 'bag', title: '每日商城', hint: '模拟，4 件', kw: 'shop store', run: click('shopBtn') },
   { g: '工具', icon: 'sparkle', title: '问 AI 教练', key: 'J', kw: 'ai coach', run: () => openFloatingAi() },
   { g: '工具', icon: 'sliders', title: '工具集', hint: '统计、计时、RR、经济、对比、热力图', kw: 'tools stats rr heatmap', run: click('statsBtn') },

@@ -11,7 +11,7 @@ try {
   const land = JSON.parse(sessionStorage.getItem('valoplant-land')), root = document.documentElement;
   sessionStorage.removeItem('valoplant-land');
   if (land && location.hash === '#map=' + land.map && /^\w+$/.test(land.map)) {
-    root.classList.add('landing');
+    root.classList.add('landing', 'landing-wait');      // landing-wait:地图图片没到,画板先别露出来(它的底色不透明,会把垫的这张盖黑)
     root.style.setProperty('--land', `url("${new URL(`assets/maps/${land.map}_displayIcon.png`, location.href).href}")`);
     root.style.setProperty('--land-a', land.a); root.style.setProperty('--land-b', land.b);
   }
@@ -19,7 +19,7 @@ try {
 
 // Service Worker 注册 + 新版本检测
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', async () => {
+  window.addEventListener('boardready', async () => {   // app.js 在画板能用、大文件也下完之后喊的;早装会和画板抢网速
     try {
       const reg = await navigator.serviceWorker.register('./sw.js');
       reg.addEventListener('updatefound', () => {

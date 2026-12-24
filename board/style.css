@@ -59,7 +59,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
-html { background: var(--bg); }
+html { background: var(--bg); touch-action: manipulation; }   /* 手机上连点两下按钮别把整页放大;两指缩放照样能用 */
 body {
   font: 13px/1.5 var(--font);
   color: var(--t1);
@@ -273,11 +273,20 @@ body > header {
 .brand-mark { width: 26px; height: 26px; flex-shrink: 0; fill: var(--brand); }
 .doc-btn { min-width: 0; padding: 4px 8px 5px; border-radius: 10px; text-align: left; transition: background 0.15s; }
 .doc-btn:hover { background: var(--f1); }
+/* 去本机练枪场(只在自己电脑上有,app.js 里现加):挨着图名,比图名轻一档 */
+.hdr-left { container: hdr-left / inline-size; }
+#aimBtn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; height: 28px; padding: 0 10px 0 8px; border-radius: 14px; background: var(--f2); font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: background 0.15s, transform 0.12s var(--ease); }
+#aimBtn[hidden] { display: none; }
+#aimBtn:hover { background: var(--f3); }
+#aimBtn:active { transform: scale(0.95); }
+#aimBtn .ic { width: 14px; height: 14px; }
+@container hdr-left (max-width: 245px) { #aimBtn { width: 30px; height: 30px; padding: 0; } #aimBtn .lbl { position: absolute; clip-path: inset(50%); } }
 .doc-title { display: flex; align-items: center; gap: 5px; font-size: 15.5px; font-weight: 650; line-height: 1.25; letter-spacing: 0.01em; }
 .doc-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-title .ic { color: var(--t3); transition: transform 0.2s var(--ease); }
 .doc-btn:hover .ic { transform: translateY(1.5px); }
 .doc-meta { display: flex; gap: 8px; font-size: 11px; line-height: 1.3; color: var(--t3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#objCount { overflow: hidden; text-overflow: ellipsis; }   /* 左栏窄、又是别的语言时,让它先缩,别顶到旁边的按钮 */
 .save-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--t3); vertical-align: 1px; }
 .save-status.ok::before { background: var(--ok); }
 .save-status.fail { color: var(--bad); }
@@ -358,7 +367,7 @@ body > header {
 .ptab:hover { color: var(--t1); }
 .ptab.active { background: var(--f3); color: var(--t1); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .ptab-m { display: none; }
-@container (max-width: 268px) { :root:not(:lang(zh)) .ptab-count { display: none; } }     /* 别的语言里名字长,窄了就不写数字 */
+@container (max-width: 268px) { :root:not(:lang(zh)) .ptab-count { display: none; } :root:not(:lang(zh)) .palette-tabs .ptab { padding: 0; } }     /* 别的语言里名字长,窄了就不写数字、不留边(Windows 的字更宽) */
 .ptab-count { margin-left: 5px; font-size: 11px; font-weight: 500; color: var(--t3); font-variant-numeric: tabular-nums; }
 .ptab-content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 14px; }
 .ptab-content.hidden { display: none; }
@@ -533,9 +542,10 @@ body.snap-grid .canvas-container::after {          /* 网格对齐开着时叠�
 .sand-on > #sandCanvas { display: block; }
 .sand-on > .canvas-container { visibility: hidden; }
 .sand-on > .board-hint, .sand-on > .zoom-indicator, .sand-on > #crosshairOverlay { display: none !important; }
+#sandBtn[aria-busy="true"] .ic { animation: fade-in 0.7s ease 0.3s infinite alternate-reverse; }   /* 网慢、三维的东西还在路上;快的时候等不到它闪 */
 #sandNote { display: none; position: absolute; left: 0; right: 0; bottom: 12px; z-index: 3; padding: 0 16px; text-align: center; font-size: 11px; color: var(--t3); pointer-events: none; }
 .sand-on > #sandNote { display: block; }
-@media (max-width: 560px) { #sandNote { bottom: 8px; padding: 0 58px 0 12px; text-align: left; font-size: 10px; } }
+@media (max-width: 999px) { #sandNote { bottom: 8px; padding: 0 calc(var(--board-x) + 58px) 0 12px; text-align: left; font-size: 10px; } }          /* 右边让开 AI 圆按钮;手机横着时画板两侧有空,按钮跟着往里缩,留的地方也要跟着加 */
 
 .loading { position: absolute; color: var(--t3); animation: fade-in 0.9s ease infinite alternate; }
 .loading.hidden { display: none; }
@@ -1381,9 +1391,9 @@ html[data-embed="1"] :is(.canvas-container, .canvas-container canvas) { border-r
   .icon-btn, .hbtn { height: 38px; min-width: 38px; }
   .hbtn + .hbtn { margin-left: 0; }
   #shareTopBtn { width: 38px; padding: 0; background: none; } #shareTopBtn .lbl { display: none; } #shareTopBtn .ic { width: 18px; height: 18px; }
-  .hdr-center { position: absolute; left: 0; right: 0; top: calc(var(--hdr-h) + var(--V)); height: var(--tools-h); padding: 0; justify-content: safe center; overflow-x: auto; scrollbar-width: none; z-index: 19; }
+  .hdr-center { position: absolute; left: 0; right: 0; top: calc(var(--hdr-h) + var(--V)); height: var(--tools-h); padding: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; z-index: 19; }
   .hdr-center::-webkit-scrollbar { display: none; }
-  .tool-group { background: none; box-shadow: none; padding: 0 8px; animation: none; }
+  .tool-group { background: none; box-shadow: none; padding: 0 8px; margin: 0 auto; animation: none; }   /* 放得下就居中,放不下从左边排起。别写 safe center:老一点的 Safari 认这个词却不照做,最左那颗「选择」滚不回来 */
   .tool-group .tool, .tool-group .icon-btn { width: 38px; height: 38px; }
   .color-well { width: 38px; }
 
@@ -1449,7 +1459,9 @@ html[data-embed="1"] :is(.canvas-container, .canvas-container canvas) { border-r
   body:has(.layers-panel:not(.hidden)) .ai-fab { display: none; }
   .cheatsheet { left: 10px; }
 
-  .field, .search-field, .aip-input-bar textarea, .cmdk-input { font-size: 16px; }      /* 小于 16px,iPhone 一点输入框就会把整页放大 */
+  .field, .search-field, .aip-input-bar textarea, .cmdk-input, .lineup-filter-extra select, .timeline-select,
+  .aip-settings input:not([type="checkbox"]), .aip-settings select, .aip-settings textarea { font-size: 16px; }      /* 小于 16px,iPhone 一点输入框就会把整页放大(下拉框也算) */
+  .timeline-select { width: 66px; }
   .demo-title { left: 18px; top: calc(14px + env(safe-area-inset-top)); } .demo-title b { font-size: 22px; } .demo-title small { font-size: 13px; }
   body.demo-mode #canvasWrap { grid-area: 1 / 1 / 7 / 2; --board-fit: 0; }
   .demo-timeline { width: 26vw; margin: 0 8px; } .demo-note { bottom: 96px; max-width: 90vw; font-size: 15px; }
@@ -1528,8 +1540,9 @@ html[data-embed="1"] :is(.canvas-container, .canvas-container canvas) { border-r
   #floatingControls.open { left: 8px; right: 8px; justify-content: space-between; }   /* 展开后占满一行:靠右排的话,窄屏上最左边那颗伸到屏幕外 */
   #floatingControls.open .floating-slider { flex: 0 1 auto; min-width: 0; padding: 0 4px; }
   #floatingControls.open .floating-btn { flex: none; width: 28px; }
+  #floatingControls.open .floating-btn::before { content: ''; position: absolute; inset: -5px -6px; }   /* 看着 28×34,手指按得到的是 40×44 */
 }
-@media (max-width: 999px) and (max-height: 500px) { #floatingControls.open .fs-value { display: none; } }   /* 横着时这排只有两百多宽:百分比会压到后面的图标,滑杆自己看得出大小 */
+@media (max-width: 340px), (max-width: 999px) and (max-height: 500px) { #floatingControls.open .fs-value { display: none; } }   /* 320 宽的小手机、横着时这排放不下:百分比会压到后面的图标,滑杆自己看得出大小 */
 @media (max-width: 999px) and (max-height: 700px) {   /* 矮屏上搜索框和筛选占掉大半,列表只剩一行:让它们跟着一起滚 */
   .lineup-pane { overflow-y: auto; }
   .lineup-list { flex: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
@@ -1541,7 +1554,7 @@ html[data-embed="1"] :is(.canvas-container, .canvas-container canvas) { border-r
   body { grid-template-columns: var(--V) minmax(0, 1fr); grid-template-rows: var(--hdr-h) var(--tools-h) var(--tabs-h) minmax(0, 1fr) var(--tl-h); }
   body > header { grid-area: 1 / 1 / 2 / 3; }
   #canvasWrap { grid-area: 2 / 1 / 6 / 2; align-items: flex-start; }
-  .hdr-center { left: var(--V); top: var(--hdr-h); height: var(--tools-h); justify-content: flex-start; }
+  .hdr-center { left: var(--V); top: var(--hdr-h); height: var(--tools-h); } .tool-group { margin: 0; }
   .palette-tabs { grid-area: 3 / 2; } .ptab-content, #abilityPalette { grid-area: 4 / 2; } #timeline { grid-area: 5 / 2; }
   .ai-fab { left: calc(var(--V) - 54px); right: auto; top: auto; bottom: 10px; }
   .lu-bar { right: auto; width: calc(var(--V) - 16px); }
@@ -1567,6 +1580,7 @@ html[data-embed="1"] #canvasWrap { grid-area: 1 / 1 !important; }
 html.landing .ambient { --amb-a: var(--land-a); --amb-b: var(--land-b); transition: none; }
 html.landing #loading { visibility: hidden; }
 html.landing #canvasWrap { isolation: isolate; }
+html.landing-wait .canvas-container { visibility: hidden; }
 html.landing #canvasWrap::before, html.landing #canvasWrap::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: var(--board); height: var(--board); transform: translate(-50%, -50%); background: #0a0e14; }
 @media (min-width: 1000px) { html.landing #canvasWrap::before { border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09); } }
 html.landing #canvasWrap::after { background: var(--land) center / contain no-repeat #a4afe0; background-blend-mode: multiply; -webkit-mask: var(--land) center / contain no-repeat; mask: var(--land) center / contain no-repeat; opacity: 0.68; }

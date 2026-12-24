@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ValoPlant">
 <!-- 嵌入态提前检测 + Service Worker 注册都在 boot.js 里(原先是两段内联脚本);要排在样式表之前 -->
-<script src="boot.js?v=214"></script>
-<link rel="stylesheet" href="style.css?v=214">
+<script src="boot.js?v=220"></script>
+<link rel="stylesheet" href="style.css?v=220">
 </head>
 <body data-mtab="agents">
   <!-- 图标:一套 24 格描边图标,用 <svg class="ic"><use href="#i-xxx"/></svg> 引用 -->
@@ -237,7 +237,7 @@
       <button id="helpBtn" class="floating-btn" aria-label="快捷键和说明" data-tip="快捷键和说明 · ?"><svg class="ic"><use href="#i-help"/></svg></button>
       <button id="boardMore" class="floating-btn" aria-label="画板选项" aria-expanded="false"><svg class="ic"><use href="#i-sliders"/></svg></button>
     </div>
-    <div id="sandNote" data-i18n="sandNote">高低是照俯视图的明暗估的，不是实测 · 拖动转，滚轮放大</div>
+    <div id="sandNote" data-i18n="sandNote">高低是照俯视图的明暗估的，不是实测 · 拖动转，滚轮或两指放大</div>
     <div class="board-hint"><span data-i18n="boardHint">点一个特工，再点地图放下</span><button id="boardHintTpl" class="btn btn-sm" type="button" data-i18n="boardHintTpl">铺一套现成的战术</button></div>
     <!-- zoom 缩放比例指示器(非 100% 时显示,点击 reset)-->
     <button id="zoomIndicator" class="zoom-indicator hidden" title="点击复位视图（或双击空白处）">100%</button>
@@ -866,7 +866,7 @@
   <!-- 两个库放在本站(vendor/),不从 CDN 取:CDN 连不上时 fabric 没定义,整个画板起不来。文件和 npm 包里的逐字节一致,校验值在 vendor/SHA256SUMS。 -->
   <script src="vendor/fabric-5.3.0/fabric.min.js"></script>
   <script src="vendor/fuse.js-7.0.0/fuse.min.js"></script>
-  <script src="app.js?v=214"></script>
+  <script src="app.js?v=220"></script>
   <div id="updateBanner" class="update-banner hidden" role="status">
     <span id="updateBannerText">发现新版本，点这里刷新</span>
     <button id="updateBannerBtn" class="btn btn-main btn-sm">刷新</button>

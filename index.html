@@ -12,27 +12,29 @@
 <meta property="og:url" content="https://qiuqiunb666.github.io/valoplant-tactic-board/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0e14'/><path d='M6 8 L13 24 L16 24 L23 8 L19 8 L14.5 18 L10 8 Z' fill='%23a78bfa'/><circle cx='25' cy='24' r='2.5' fill='%23a78bfa'/></svg>">
-<script src="home/go.js"></script>
-<link rel="stylesheet" href="home/home.css">
-<script type="module" src="home/home.js"></script>
+<script src="home/go.js?v=6bf4722b"></script>
+<link rel="stylesheet" href="home/home.css?v=d876b69f">
+<script type="module" src="home/home.js?v=7a818c01"></script>
 </head>
 <body>
 <main>
+  <!-- 两大块:左边战术板(上),右边练枪(下)。写在这里的是网上那份;在本机打开时 home/local.js 把练枪那半换成实录 -->
   <section class="stage" id="stage">
     <div class="ambient" aria-hidden="true"></div>
     <div class="seat" id="seat" aria-hidden="true"></div>
-    <picture><source media="(max-aspect-ratio: 1/1)" srcset="home/poster-m.webp"><img class="poster" src="home/poster.webp" alt="亚海悬城立成的沙盘" fetchpriority="high"></picture>
-    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7l8.2 18h3.2L24.6 7h-4.3l-5.5 12.4L9.3 7z"/><circle cx="26" cy="23.2" r="2.7"/></svg>ValoPlant</div>
-    <p class="now" id="now"><b>亚海悬城</b><small>Ascent</small></p>
-    <div class="copy">
-      <h1><span>先想好，</span><span><a href="https://zhongrenfei.pages.dev/work/valoplant/#aim" tabindex="-1">再开枪。</a></span></h1>
-      <p class="sub">无畏契约的立体战术板，18 张图打开就能用。</p>
-      <a class="door" id="door" href="board/#map=Ascent"><b>战术板<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13.5 6.5L19 12l-5.5 5.5"/></svg></b><small>摆特工、画烟、排回合，按一下立成沙盘</small></a>
-      <a class="door" href="https://zhongrenfei.pages.dev/work/valoplant/#aim"><b>练枪<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13.5 6.5L19 12l-5.5 5.5"/></svg></b><small>网上不开放，看段录像</small></a>
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="home/poster-m.webp"><img class="poster" src="home/poster.webp" alt="" fetchpriority="high"></picture>
+    <div class="half plan">
+      <a class="door" id="door" href="board/#map=Ascent"><span>先想好，</span><b>战术板<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></b><small>摆特工、画烟、排回合，按一下立成沙盘</small></a>
     </div>
+    <div class="half aim" id="aim">
+      <div class="pic" aria-hidden="true"><img class="still" src="home/aim.webp" alt=""></div>
+      <a class="door" id="fire" href="https://zhongrenfei.pages.dev/work/valoplant/#aim"><span>再开枪。</span><b>练枪<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></b><small>网上不开放，看段录像</small></a>
+    </div>
+    <header class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7l8.2 18h3.2L24.6 7h-4.3l-5.5 12.4L9.3 7z"/><circle cx="26" cy="23.2" r="2.7"/></svg><h1>ValoPlant</h1><p class="sub">无畏契约的立体战术板，18 张图打开就能用。</p></header>
+    <p class="now" id="now"><b>亚海悬城</b><small>Ascent</small></p>
   </section>
   <section class="maps" aria-label="18 张图，点哪张就用哪张进战术板">
-    <ul class="wall">
+    <ul class="wall" id="wall">
       <li><a href="board/#map=Abyss" data-map="Abyss"><img src="board/assets/sand/Abyss_t.webp" alt="" loading="lazy" decoding="async"><b>幽邃地窟</b><small>Abyss</small></a></li>
       <li><a href="board/#map=Ascent" data-map="Ascent"><img src="board/assets/sand/Ascent_t.webp" alt="" loading="lazy" decoding="async"><b>亚海悬城</b><small>Ascent</small></a></li>
       <li><a href="board/#map=Bind" data-map="Bind"><img src="board/assets/sand/Bind_t.webp" alt="" loading="lazy" decoding="async"><b>源工重镇</b><small>Bind</small></a></li>
